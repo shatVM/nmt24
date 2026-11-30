@@ -299,8 +299,11 @@ function prepareGoogleSheetsData(data) {
     });
   }
 
+  const displayHeaders = sourceHeaders.map((header) =>
+    header.replace(/ \((НМТ|Оцінка)\)$/, "\n($1)")
+  );
   const values = [
-    sourceHeaders.concat(averageColumns.map(({ header }) => header)),
+    displayHeaders.concat(averageColumns.map(({ header }) => header)),
   ];
   data.slice(1).forEach((sourceRow) => {
     const row = sourceRow.map((value, index) => {
@@ -359,7 +362,7 @@ function createSheetFormattingRequests(
         },
         cell: {
           userEnteredFormat: {
-            textFormat: { fontSize: 14 },
+            textFormat: { fontSize: 12 },
             borders: {
               top: border,
               right: border,
@@ -381,8 +384,14 @@ function createSheetFormattingRequests(
           startColumnIndex: 0,
           endColumnIndex: columnCount,
         },
-        cell: { userEnteredFormat: { textFormat: { bold: true } } },
-        fields: "userEnteredFormat.textFormat.bold",
+        cell: {
+          userEnteredFormat: {
+            textFormat: { bold: true },
+            wrapStrategy: "WRAP",
+          },
+        },
+        fields:
+          "userEnteredFormat.textFormat.bold,userEnteredFormat.wrapStrategy",
       },
     },
   ];
@@ -408,6 +417,43 @@ function createSheetFormattingRequests(
       });
     });
   }
+
+  requests.push({
+    updateDimensionProperties: {
+      range: {
+        sheetId,
+        dimension: "COLUMNS",
+        startIndex: 0,
+        endIndex: 1,
+      },
+      properties: { pixelSize: 200 },
+      fields: "pixelSize",
+    },
+  });
+  if (columnCount > 1) {
+    requests.push({
+      updateDimensionProperties: {
+        range: {
+          sheetId,
+          dimension: "COLUMNS",
+          startIndex: 1,
+          endIndex: columnCount,
+        },
+        properties: { pixelSize: 100 },
+        fields: "pixelSize",
+      },
+    });
+  }
+  requests.push({
+    autoResizeDimensions: {
+      dimensions: {
+        sheetId,
+        dimension: "ROWS",
+        startIndex: 0,
+        endIndex: 1,
+      },
+    },
+  });
 
   return requests;
 }
