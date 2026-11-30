@@ -247,14 +247,17 @@ function exportToExcel(orderContainer) {
 }
 
 async function callGoogleApi(url, accessToken, method, body) {
-  const response = await fetch(url, {
+  const request = {
     method,
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(body),
-  });
+  };
+  if (body !== undefined) {
+    request.body = JSON.stringify(body);
+  }
+  const response = await fetch(url, request);
   const responseText = await response.text();
   const responseData = responseText ? JSON.parse(responseText) : {};
 
@@ -264,6 +267,140 @@ async function callGoogleApi(url, accessToken, method, body) {
     );
   }
   return responseData;
+}
+
+function prepareGoogleSheetsData(data) {
+  const sourceHeaders = data[0];
+  const nmtColumnIndexes = [];
+  const gradeColumnIndexes = [];
+
+  sourceHeaders.forEach((header, index) => {
+    if (header === "ПІБ") return;
+    if (header.endsWith(" (Оцінка)")) {
+      gradeColumnIndexes.push(index);
+    } else {
+      nmtColumnIndexes.push(index);
+    }
+  });
+
+  const averageColumns = [];
+  if (nmtColumnIndexes.length) {
+    averageColumns.push({
+      header: "Середній бал НМТ",
+      sourceIndexes: nmtColumnIndexes,
+    });
+  }
+  if (gradeColumnIndexes.length) {
+    averageColumns.push({
+      header: "Середня оцінка",
+      sourceIndexes: gradeColumnIndexes,
+    });
+  }
+
+  const values = [
+    sourceHeaders.concat(averageColumns.map(({ header }) => header)),
+  ];
+  data.slice(1).forEach((sourceRow) => {
+    const row = sourceRow.map((value, index) => {
+      if (sourceHeaders[index] === "ПІБ" || value === "") return value;
+      const number = Number(String(value).trim().replace(",", "."));
+      return Number.isFinite(number) ? number : "";
+    });
+
+    const averages = averageColumns.map(({ sourceIndexes }) => {
+      const scores = sourceIndexes
+        .map((index) => row[index])
+        .filter((value) => Number.isFinite(value));
+      if (scores.length === 0) return "";
+      const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+      return Math.round(average * 100) / 100;
+    });
+    values.push(row.concat(averages));
+  });
+
+  const numericColumnIndexes = sourceHeaders
+    .map((header, index) => (header === "ПІБ" ? -1 : index))
+    .filter((index) => index !== -1);
+  for (let index = 0; index < averageColumns.length; index += 1) {
+    numericColumnIndexes.push(sourceHeaders.length + index);
+  }
+
+  return { values, numericColumnIndexes };
+}
+
+function createSheetFormattingRequests(
+  sheetId,
+  rowCount,
+  columnCount,
+  numericColumnIndexes
+) {
+  const border = {
+    style: "SOLID",
+    color: { red: 0, green: 0, blue: 0 },
+  };
+  const requests = [
+    {
+      repeatCell: {
+        range: {
+          sheetId,
+          startRowIndex: 0,
+          endRowIndex: rowCount,
+          startColumnIndex: 0,
+          endColumnIndex: columnCount,
+        },
+        cell: {
+          userEnteredFormat: {
+            textFormat: { fontSize: 14 },
+            borders: {
+              top: border,
+              right: border,
+              bottom: border,
+              left: border,
+            },
+          },
+        },
+        fields:
+          "userEnteredFormat.textFormat.fontSize,userEnteredFormat.borders",
+      },
+    },
+    {
+      repeatCell: {
+        range: {
+          sheetId,
+          startRowIndex: 0,
+          endRowIndex: 1,
+          startColumnIndex: 0,
+          endColumnIndex: columnCount,
+        },
+        cell: { userEnteredFormat: { textFormat: { bold: true } } },
+        fields: "userEnteredFormat.textFormat.bold",
+      },
+    },
+  ];
+
+  if (rowCount > 1) {
+    numericColumnIndexes.forEach((columnIndex) => {
+      requests.push({
+        repeatCell: {
+          range: {
+            sheetId,
+            startRowIndex: 1,
+            endRowIndex: rowCount,
+            startColumnIndex: columnIndex,
+            endColumnIndex: columnIndex + 1,
+          },
+          cell: {
+            userEnteredFormat: {
+              numberFormat: { type: "NUMBER", pattern: "0.##" },
+            },
+          },
+          fields: "userEnteredFormat.numberFormat",
+        },
+      });
+    });
+  }
+
+  return requests;
 }
 
 function addSpreadsheetLink(modal, url, message) {
@@ -311,6 +448,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
       scope: "https://www.googleapis.com/auth/drive.file",
       callback: async (tokenResponse) => {
         let spreadsheet;
+        let dataWritten = false;
         try {
           if (tokenResponse.error) {
             throw new Error(
@@ -331,13 +469,44 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           );
 
           exportButton.textContent = "Запис даних...";
+          const { values, numericColumnIndexes } =
+            prepareGoogleSheetsData(data);
           await callGoogleApi(
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
               spreadsheet.id
             )}/values/A1?valueInputOption=RAW`,
             tokenResponse.access_token,
             "PUT",
-            { values: data }
+            { values }
+          );
+          dataWritten = true;
+
+          exportButton.textContent = "Форматування таблиці...";
+          const metadata = await callGoogleApi(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+              spreadsheet.id
+            )}?fields=sheets(properties(sheetId))`,
+            tokenResponse.access_token,
+            "GET"
+          );
+          const sheetId = metadata.sheets?.[0]?.properties?.sheetId;
+          if (!Number.isInteger(sheetId)) {
+            throw new Error("Не вдалося отримати ID аркуша для форматування.");
+          }
+          await callGoogleApi(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+              spreadsheet.id
+            )}:batchUpdate`,
+            tokenResponse.access_token,
+            "POST",
+            {
+              requests: createSheetFormattingRequests(
+                sheetId,
+                values.length,
+                values[0].length,
+                numericColumnIndexes
+              ),
+            }
           );
 
           exportButton.textContent = "Експортовано";
@@ -355,7 +524,9 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
               modal,
               spreadsheet.webViewLink ||
                 `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`,
-              "Таблицю створено, але запис даних завершився помилкою."
+              dataWritten
+                ? "Дані записано, але форматування таблиці завершилося помилкою."
+                : "Таблицю створено, але запис даних завершився помилкою."
             );
           }
           alert(`Не вдалося експортувати дані в Google Sheets: ${error.message}`);
