@@ -493,15 +493,6 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
     return;
   }
 
-  const spreadsheetWindow = window.open("about:blank", "_blank");
-  if (!spreadsheetWindow) {
-    alert("Дозвольте спливаючі вікна для сайту та спробуйте ще раз.");
-    return;
-  }
-  spreadsheetWindow.opener = null;
-  spreadsheetWindow.document.title = "Створення Google-таблиці";
-  spreadsheetWindow.document.body.textContent = "Підготовка таблиці...";
-
   const originalButtonText = exportButton.textContent;
   exportButton.disabled = true;
   exportButton.textContent = "Підключення до Google...";
@@ -573,14 +564,29 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
             }
           );
 
-          exportButton.textContent = "Експортовано";
-          spreadsheetWindow.location.replace(
+          const spreadsheetUrl =
             spreadsheet.webViewLink ||
-              `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`
-          );
-          modal.remove();
+            `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`;
+          const successMessage = document.createElement("p");
+          successMessage.textContent = "Таблицю успішно створено.";
+          const openSpreadsheetButton = document.createElement("button");
+          openSpreadsheetButton.textContent = "Відкрити таблицю";
+          openSpreadsheetButton.className = "test-footer__button test-footer__submit";
+          openSpreadsheetButton.onclick = () => {
+            const spreadsheetWindow = window.open(spreadsheetUrl, "_blank");
+            if (!spreadsheetWindow) {
+              alert("Дозвольте спливаючі вікна для сайту та спробуйте ще раз.");
+              return;
+            }
+            spreadsheetWindow.opener = null;
+            modal.remove();
+          };
+
+          exportButton.disabled = true;
+          exportButton.textContent = "Таблицю створено";
+          modal.appendChild(successMessage);
+          modal.appendChild(openSpreadsheetButton);
         } catch (error) {
-          spreadsheetWindow.close();
           exportButton.disabled = false;
           exportButton.textContent = originalButtonText;
           if (spreadsheet?.id) {
@@ -599,7 +605,6 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
     });
     tokenClient.requestAccessToken({ prompt: "" });
   } catch (error) {
-    spreadsheetWindow.close();
     exportButton.disabled = false;
     exportButton.textContent = originalButtonText;
     alert(`Не вдалося підключитися до Google: ${error.message}`);
