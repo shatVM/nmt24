@@ -8,13 +8,15 @@ document.querySelector('.PassedTests').addEventListener("click", () => {
     const groupCountsMap = new Map(); // Для зберігання кількості учнів у кожній підгрупі
 
     resultItems.forEach(item => {
-        const nameText = item.querySelector(".result-item__name")?.textContent || "";
+        const nameElement = item.querySelector(".result-item__name");
+        const nameText = nameElement?.textContent.trim() || "";
         const titleText = item.querySelector(".result-item__title")?.childNodes[0]?.textContent.trim() || "";
         const variant = item.querySelector(".result-item__test-name a")?.textContent.trim() || "";
 
-        // Витягуємо клас + підгрупу
-        const nameParts = nameText.trim().split(" ");
-        const classGroup = nameParts.slice(-2).join(" ");
+        const classGroup = [
+            nameElement?.dataset.group,
+            nameElement?.dataset.subgroup
+        ].filter(Boolean).join(" ");
 
         // Заповнюємо map предметів → множина варіантів
         if (!subjectMap.has(titleText)) {
@@ -279,10 +281,13 @@ document.addEventListener("mouseover", (e) => {
   const resultItems = document.querySelectorAll(".user-results__item");
 
   const results = Array.from(document.querySelectorAll(".result-item__info")).map((item) => {
-    const nameText = item.querySelector(".result-item__name")?.textContent.trim() || "";
-    const nameParts = nameText.split(" ");
-    const classGroup = nameParts.slice(-2).join(" ");
-    const studentName = nameParts.slice(0, -2).join(" ");
+    const nameElement = item.querySelector(".result-item__name");
+    const classGroup = [
+      nameElement?.dataset.group,
+      nameElement?.dataset.subgroup
+    ].filter(Boolean).join(" ");
+    const studentName =
+      nameElement?.dataset.username || nameElement?.textContent.trim() || "";
 
     const subject = item.querySelector(".result-item__title")?.childNodes[0]?.textContent.trim() || "";
     const variant = item.querySelector(".result-item__test-name a")?.textContent.trim() || "";

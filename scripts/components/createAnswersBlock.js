@@ -171,6 +171,11 @@ export function createSubjectResultBlock(
     <div class="result-item__answers answers-block"></div>
     `;
 
+  const resultName = subjectElement.querySelector(".result-item__name");
+  resultName.dataset.username = userName;
+  resultName.dataset.group = testResult.group || "";
+  resultName.dataset.subgroup = testResult.subgroup || "";
+
   let deleteButton = subjectElement.querySelector(".admin-page__delete");
   if (deleteButton) {
     if (isAdmin) {
