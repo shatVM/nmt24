@@ -1,5 +1,6 @@
 import * as importConfig from "../dev/config.js";
 import * as impHttp from "../http/api-router.js";
+import { formatClassName } from "../components/formatClassName.js";
 
 const state = {
   users: [],
@@ -163,7 +164,7 @@ function renderUsersList(users) {
     title.textContent = user.name || "Без імені";
     const subtitle = document.createElement("div");
     subtitle.className = "admin-users__item-subtitle";
-    subtitle.textContent = `${user.email || "Без email"} • ${user.group || "Без групи"}`;
+    subtitle.textContent = `${user.email || "Без email"} • ${formatClassName(user.group) || "Без групи"}`;
     const idLine = document.createElement("div");
     idLine.className = "admin-users__item-subtitle";
     idLine.textContent = user.id;

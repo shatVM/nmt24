@@ -2,6 +2,7 @@ import * as importConfig from "./dev/config.js";
 import * as impHttp from "./http/api-router.js";
 import * as impAnswerBlocks from "./components/answerBlocks.js";
 import * as impCreateAnswers from "./components/createAnswersBlock.js";
+import { formatClassName } from "./components/formatClassName.js";
 import * as impSecurity from "./dev/security.js";
 import * as impSubject200 from "./convert200.js";
 import { client_url } from "./dev/config.js";
@@ -81,7 +82,7 @@ async function startTestWaiter() {
   let usernameBlock = document.querySelector(".user-name");
 
   if (usergroupBlock) {
-    usergroupBlock.innerHTML = window.group;
+    usergroupBlock.textContent = formatClassName(window.group);
   }
   if (usernameBlock) {
     usernameBlock.innerHTML = window.name;
@@ -253,7 +254,7 @@ function createTestInterface(username, usergroup) {
   testPageHeader.innerHTML += `<p class="user_name">
   Тестування проходить:
   <span class="name">${username}</span>, група
-  <span class="group">${usergroup}</span>
+  <span class="group">${formatClassName(usergroup)}</span>
 </p>`;
 
   let testPageMain = document.querySelector(".test-page__main");
@@ -786,7 +787,7 @@ function openPausedTestAlert() {
   let alertMain = alert.querySelector(".alert-popup__content");
   alertMain.innerHTML = `   
   <p>Тест проходить: <b>${username}</b></p>
-  <p>Тест проходить: <b>${usergroup}</b></p>
+  <p>Тест проходить: <b>${formatClassName(usergroup)}</b></p>
   <h1 class="resume-test__text">Тест зупинено через повітряну тривогу!</h1>
   <button class="resume-test__button">Продовжити тестування</button>`;
 

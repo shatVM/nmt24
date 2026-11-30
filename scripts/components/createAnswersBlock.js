@@ -1,3 +1,4 @@
+import { formatClassGroup } from "./formatClassName.js";
 import * as impPopups from "./popups.js";
 import * as impSubject200 from "../convert200.js";
 import * as impHttp from "../http/api-router.js";
@@ -144,13 +145,17 @@ export function createSubjectResultBlock(
   let subjectElement = document.createElement("div");
   subjectElement.classList.add("user-results__item", "result-item");
   const userName = testResult.username || "";
+  const displayClassGroup = formatClassGroup(
+    testResult.group,
+    testResult.subgroup
+  );
   const userLink = isAdmin && testResult.userid
     ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(testResult.userid)}">${userName}</a>`
     : userName;
   subjectElement.innerHTML = `
     <div class="result-item__info">
     ${isAdmin ? "<input type='checkbox' class='delete-check-box test-check-box'>" : ""}
-      <h2 class="result-item__name">${userLink} ${testResult.group} ${testResult.subgroup}</h2>
+      <h2 class="result-item__name">${userLink} ${displayClassGroup}</h2>
       <h3 class="result-item__title">${setSubjectNameBySubject(+testResult.subject)}  
     <span class="result-item__test-name"><b><a class="aTagToDocument" target="_blank" href=${isAdmin ? "https://docs.google.com/document/d/" + testResult.testId : "#"
     }>${testInfo.find((obj) => obj.testId === testResult.testId).name.split(" ")[2]
@@ -173,8 +178,8 @@ export function createSubjectResultBlock(
 
   const resultName = subjectElement.querySelector(".result-item__name");
   resultName.dataset.username = userName;
-  resultName.dataset.group = testResult.group || "";
-  resultName.dataset.subgroup = testResult.subgroup || "";
+  resultName.dataset.group = String(testResult.group || "").trim();
+  resultName.dataset.subgroup = String(testResult.subgroup || "").trim();
 
   let deleteButton = subjectElement.querySelector(".admin-page__delete");
   if (deleteButton) {

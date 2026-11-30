@@ -1,4 +1,5 @@
 // https://chatgpt.com/c/67f5191d-78a0-8007-9689-9e2b117cf5a7
+import { formatClassGroup } from "../components/formatClassName.js";
 
 document.querySelector('.PassedTests').addEventListener("click", () => {
     const resultItems = document.querySelectorAll(".user-results__item");
@@ -101,7 +102,8 @@ function generateSummaryTable(subjectsWithVariants, results, groupCounts) {
         const row = document.createElement("tr");
 
         const classCell = document.createElement("td");
-        classCell.textContent = classGroup;
+        const [group, subgroup] = classGroup.split(" ");
+        classCell.textContent = formatClassGroup(group, subgroup);
         classCell.style.border = "1px solid black";
         row.appendChild(classCell);
 
@@ -286,6 +288,7 @@ document.addEventListener("mouseover", (e) => {
       nameElement?.dataset.group,
       nameElement?.dataset.subgroup
     ].filter(Boolean).join(" ");
+    const [group, subgroup] = classGroup.split(" ");
     const studentName =
       nameElement?.dataset.username || nameElement?.textContent.trim() || "";
 
@@ -313,6 +316,8 @@ document.addEventListener("mouseover", (e) => {
 
     return {
       classGroup,
+      group,
+      subgroup,
       studentName,
       subject,
       variant,
@@ -338,6 +343,9 @@ document.addEventListener("mouseover", (e) => {
   const filtered = results.filter(
     (r) => r.classGroup === classGroup && r.subject === subject && r.variant === variant
   );
+  const displayClassGroup = filtered.length
+    ? formatClassGroup(filtered[0].group, filtered[0].subgroup)
+    : classGroup;
 
   const studentList = filtered
     .map((r) => {
@@ -388,7 +396,7 @@ document.addEventListener("mouseover", (e) => {
   modal.innerHTML = `
     <div class="modal-table">
       <div class="modal-header">
-        <strong>${classGroup}</strong><span> ${subject} ${variant}</span>        
+        <strong>${displayClassGroup}</strong><span> ${subject} ${variant}</span>
         <hr>
       </div>
       <table>

@@ -1,6 +1,7 @@
 import * as impHttp from "../http/api-router.js";
 import { client_url } from "../dev/config.js";
 import * as impCreateAnswers from "../components/createAnswersBlock.js";
+import { formatClassName } from "../components/formatClassName.js";
 
 profilePage();
 
@@ -50,7 +51,7 @@ export async function openProfilePage(profileInfo) {
         <div class="profile-details">          
           <div class="profile-text-details">
             <p class="profile-info-text profile-info__email"><strong>Email:</strong> ${profileInfo.email}</p>
-            <p class="profile-info-text profile-info__group"><strong>Група:</strong> ${profileInfo.group}</p>
+            <p class="profile-info-text profile-info__group"><strong>Група:</strong> ${formatClassName(profileInfo.group)}</p>
             <p class="profile-info-text profile-info__passedTests"><strong>Пройдено тестів:</strong><span class="profile-info__passedTestsNumber"></span></p>
             <!--<p class="profile-info-text profile-info__testLimit">Залишилось спроб: ${profileInfo.testLimit}</p> -->              
           </div>

@@ -3,6 +3,7 @@ import * as impHttp from "../http/api-router.js";
 import * as impPopups from "../components/popups.js";
 import * as impSubject200 from "../convert200.js";
 import * as impCreateAnswers from "../components/createAnswersBlock.js";
+import { formatClassName } from "../components/formatClassName.js";
 
 adminLogin();
 
@@ -393,7 +394,7 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
   uniqueGroups.forEach((group) => {
     let option = document.createElement("option");
     option.setAttribute("value", group);
-    option.innerHTML = group;
+    option.textContent = formatClassName(group);
     groupSelect.appendChild(option);
   });
 

@@ -1,4 +1,5 @@
 import * as importConfig from "./dev/config.js";
+import { formatClassName } from "./components/formatClassName.js";
 
 var usersFromGroup = {
   "Тестова група": [
@@ -316,7 +317,7 @@ if (groupSelect) {
     // Створення нового елементу випадаючого списку
     var option = document.createElement("option");
     // Додавання значення ключа як текстового вмісту елементу
-    option.textContent = key;
+    option.textContent = formatClassName(key);
     option.value = key;
     // Додавання елементу до випадаючого списку
     groupSelect.appendChild(option);

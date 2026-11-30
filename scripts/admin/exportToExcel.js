@@ -1,5 +1,6 @@
 import * as adminPage from "./adminPage.js";
 import * as importConfig from "../dev/config.js";
+import { formatClassName } from "../components/formatClassName.js";
 
 function showExportModal(target = "excel") {
   if (document.getElementById("exportModal")) return;
@@ -119,15 +120,20 @@ function showExportModal(target = "excel") {
 
 function getSubjectExportData(orderContainer) {
   const collectMarks = document.getElementById("collectMarksCheckbox").checked;
-  const dataMap = new Map();
+  const classes = new Map();
 
   document.querySelectorAll(".user-results__item").forEach((item) => {
-    const nameClassText =
-      item.querySelector(".result-item__name")?.textContent.trim() || "";
-    const [name] = nameClassText.split(/\s+(?=\d)/);
+    const nameElement = item.querySelector(".result-item__name");
+    const name =
+      nameElement?.dataset.username || nameElement?.textContent.trim() || "";
+    const group = String(nameElement?.dataset.group || "").trim() || "Без класу";
 
-    if (!dataMap.has(name)) {
-      dataMap.set(name, { ПІБ: name });
+    if (!classes.has(group)) {
+      classes.set(group, new Map());
+    }
+    const students = classes.get(group);
+    if (!students.has(name)) {
+      students.set(name, { ПІБ: name });
     }
 
     const subject =
@@ -144,10 +150,10 @@ function getSubjectExportData(orderContainer) {
     const mark = markMatch ? markMatch[1].trim() : "";
 
     if (collectMarks) {
-      dataMap.get(name)[`${subject} (НМТ)`] = nmt;
-      dataMap.get(name)[`${subject} (Оцінка)`] = mark;
+      students.get(name)[`${subject} (НМТ)`] = nmt;
+      students.get(name)[`${subject} (Оцінка)`] = mark;
     } else {
-      dataMap.get(name)[subject] = nmt;
+      students.get(name)[subject] = nmt;
     }
   });
 
@@ -180,18 +186,34 @@ function getSubjectExportData(orderContainer) {
   if (headers.length === 0) {
     throw new Error("Оберіть хоча б одну колонку для експорту.");
   }
-  if (dataMap.size === 0) {
+  if (classes.size === 0) {
     throw new Error("Немає результатів для експорту.");
   }
 
   const data = [headers];
+  const sheetTitles = new Set();
+  const sheets = Array.from(classes, ([group, students]) => {
+    const titleBase = (formatClassName(group) || "Без класу")
+      .replace(/[\[\]:*?\/\\]/g, "-")
+      .slice(0, 100);
+    let title = titleBase;
+    let suffix = 2;
+    while (sheetTitles.has(title.toLocaleLowerCase())) {
+      const suffixText = ` (${suffix})`;
+      title = `${titleBase.slice(0, 100 - suffixText.length)}${suffixText}`;
+      suffix += 1;
+    }
+    sheetTitles.add(title.toLocaleLowerCase());
 
-  dataMap.forEach((entry) => {
-    const row = headers.map((header) => entry[header] || "");
-    data.push(row);
+    const sheetData = [headers];
+    students.forEach((entry) => {
+      sheetData.push(headers.map((header) => entry[header] || ""));
+    });
+    data.push(...sheetData.slice(1));
+    return { title, data: sheetData };
   });
 
-  return { data, columnWidths };
+  return { data, columnWidths, sheets };
 }
 
 function exportToExcel(orderContainer) {
@@ -480,9 +502,9 @@ function addSpreadsheetLink(modal, url, message) {
 }
 
 function exportToGoogleSheets(orderContainer, exportButton, modal) {
-  let data;
+  let sheets;
   try {
-    ({ data } = getSubjectExportData(orderContainer));
+    ({ sheets } = getSubjectExportData(orderContainer));
   } catch (error) {
     alert(error.message);
     return;
@@ -533,19 +555,6 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           );
 
           exportButton.textContent = "Запис даних...";
-          const { values, numericColumnFormats } =
-            prepareGoogleSheetsData(data);
-          await callGoogleApi(
-            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
-              spreadsheet.id
-            )}/values/A1?valueInputOption=RAW`,
-            tokenResponse.access_token,
-            "PUT",
-            { values }
-          );
-          dataWritten = true;
-
-          exportButton.textContent = "Форматування таблиці...";
           const metadata = await callGoogleApi(
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
               spreadsheet.id
@@ -553,24 +562,89 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
             tokenResponse.access_token,
             "GET"
           );
-          const sheetId = metadata.sheets?.[0]?.properties?.sheetId;
-          if (!Number.isInteger(sheetId)) {
-            throw new Error("Не вдалося отримати ID аркуша для форматування.");
+          const defaultSheetId = metadata.sheets?.[0]?.properties?.sheetId;
+          if (!Number.isInteger(defaultSheetId)) {
+            throw new Error("Не вдалося отримати ID початкового аркуша.");
           }
+
+          const preparedSheets = sheets.map(({ title, data }) => ({
+            title,
+            ...prepareGoogleSheetsData(data),
+          }));
+          const sheetSetupRequests = [
+            {
+              updateSheetProperties: {
+                properties: {
+                  sheetId: defaultSheetId,
+                  title: preparedSheets[0].title,
+                },
+                fields: "title",
+              },
+            },
+            ...preparedSheets.slice(1).map(({ title }) => ({
+              addSheet: { properties: { title } },
+            })),
+          ];
           await callGoogleApi(
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
               spreadsheet.id
             )}:batchUpdate`,
             tokenResponse.access_token,
             "POST",
-            {
-              requests: createSheetFormattingRequests(
-                sheetId,
-                values.length,
-                values[0].length,
-                numericColumnFormats
-              ),
-            }
+            { requests: sheetSetupRequests }
+          );
+
+          const updatedMetadata = await callGoogleApi(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+              spreadsheet.id
+            )}?fields=sheets(properties(sheetId,title))`,
+            tokenResponse.access_token,
+            "GET"
+          );
+          const sheetIdsByTitle = new Map(
+            (updatedMetadata.sheets || []).map(({ properties }) => [
+              properties.title,
+              properties.sheetId,
+            ])
+          );
+          const sheetIds = preparedSheets.map(({ title }) =>
+            sheetIdsByTitle.get(title)
+          );
+          if (sheetIds.some((sheetId) => !Number.isInteger(sheetId))) {
+            throw new Error("Не вдалося отримати ID аркушів для експорту.");
+          }
+
+          for (let index = 0; index < preparedSheets.length; index += 1) {
+            const sheet = preparedSheets[index];
+            exportButton.textContent = `Запис даних (${index + 1}/${preparedSheets.length})...`;
+            const range = `'${sheet.title.replace(/'/g, "''")}'!A1`;
+            await callGoogleApi(
+              `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+                spreadsheet.id
+              )}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,
+              tokenResponse.access_token,
+              "PUT",
+              { values: sheet.values }
+            );
+          }
+          dataWritten = true;
+
+          exportButton.textContent = "Форматування таблиці...";
+          const formattingRequests = preparedSheets.flatMap((sheet, index) =>
+            createSheetFormattingRequests(
+              sheetIds[index],
+              sheet.values.length,
+              sheet.values[0].length,
+              sheet.numericColumnFormats
+            )
+          );
+          await callGoogleApi(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+              spreadsheet.id
+            )}:batchUpdate`,
+            tokenResponse.access_token,
+            "POST",
+            { requests: formattingRequests }
           );
 
           const spreadsheetUrl =
