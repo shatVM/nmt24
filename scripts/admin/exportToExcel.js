@@ -326,14 +326,14 @@ function prepareGoogleSheetsData(data) {
 
   const numericColumnFormats = sourceHeaders.reduce((formats, header, index) => {
     if (header !== "ПІБ") {
-      formats.push({ columnIndex: index, pattern: "0.##" });
+      formats.push({ columnIndex: index, pattern: "0" });
     }
     return formats;
   }, []);
-  averageColumns.forEach(({ header }, index) => {
+  averageColumns.forEach((_, index) => {
     numericColumnFormats.push({
       columnIndex: sourceHeaders.length + index,
-      pattern: header === "Середній бал НМТ" ? "0" : "0.#",
+      pattern: "0",
     });
   });
 
@@ -351,6 +351,15 @@ function createSheetFormattingRequests(
     color: { red: 0, green: 0, blue: 0 },
   };
   const requests = [
+    {
+      updateSheetProperties: {
+        properties: {
+          sheetId,
+          gridProperties: { frozenColumnCount: 1 },
+        },
+        fields: "gridProperties.frozenColumnCount",
+      },
+    },
     {
       repeatCell: {
         range: {
