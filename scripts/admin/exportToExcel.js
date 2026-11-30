@@ -246,7 +246,7 @@ function exportToExcel(orderContainer) {
     document.body.removeChild(document.getElementById('exportModal'));
 }
 
-async function callSheetsApi(url, accessToken, method, body) {
+async function callGoogleApi(url, accessToken, method, body) {
   const response = await fetch(url, {
     method,
     headers: {
@@ -313,23 +313,22 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           }
 
           exportButton.textContent = "Створення таблиці...";
-          spreadsheet = await callSheetsApi(
-            "https://sheets.googleapis.com/v4/spreadsheets",
+          spreadsheet = await callGoogleApi(
+            "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,webViewLink",
             tokenResponse.access_token,
             "POST",
             {
-              properties: {
-                title: `Результати НМТ ${new Date().toISOString().slice(0, 10)}`,
-              },
-              sheets: [{ properties: { title: "Результати" } }],
+              name: `Результати НМТ ${new Date().toISOString().slice(0, 10)}`,
+              mimeType: "application/vnd.google-apps.spreadsheet",
+              parents: [importConfig.google_sheets_folder_id],
             }
           );
 
           exportButton.textContent = "Запис даних...";
-          await callSheetsApi(
+          await callGoogleApi(
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
-              spreadsheet.spreadsheetId
-            )}/values/${encodeURIComponent("Результати!A1")}?valueInputOption=RAW`,
+              spreadsheet.id
+            )}/values/A1?valueInputOption=RAW`,
             tokenResponse.access_token,
             "PUT",
             { values: data }
@@ -338,16 +337,18 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           exportButton.textContent = "Експортовано";
           addSpreadsheetLink(
             modal,
-            spreadsheet.spreadsheetUrl,
+            spreadsheet.webViewLink ||
+              `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`,
             "Дані успішно експортовано."
           );
         } catch (error) {
           exportButton.disabled = false;
           exportButton.textContent = originalButtonText;
-          if (spreadsheet?.spreadsheetUrl) {
+          if (spreadsheet?.id) {
             addSpreadsheetLink(
               modal,
-              spreadsheet.spreadsheetUrl,
+              spreadsheet.webViewLink ||
+                `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`,
               "Таблицю створено, але запис даних завершився помилкою."
             );
           }
