@@ -330,10 +330,10 @@ function prepareGoogleSheetsData(data) {
     }
     return formats;
   }, []);
-  averageColumns.forEach((_, index) => {
+  averageColumns.forEach(({ header }, index) => {
     numericColumnFormats.push({
       columnIndex: sourceHeaders.length + index,
-      pattern: "0",
+      pattern: header === "Середня оцінка" ? "0.#" : "0",
     });
   });
 
@@ -578,10 +578,9 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
             `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`;
           const successMessage = document.createElement("p");
           successMessage.textContent = "Таблицю успішно створено.";
-          const openSpreadsheetButton = document.createElement("button");
-          openSpreadsheetButton.textContent = "Відкрити таблицю";
-          openSpreadsheetButton.className = "test-footer__button test-footer__submit";
-          openSpreadsheetButton.onclick = () => {
+          exportButton.disabled = false;
+          exportButton.textContent = "Відкрити таблицю";
+          exportButton.onclick = () => {
             const spreadsheetWindow = window.open(spreadsheetUrl, "_blank");
             if (!spreadsheetWindow) {
               alert("Дозвольте спливаючі вікна для сайту та спробуйте ще раз.");
@@ -591,10 +590,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
             modal.remove();
           };
 
-          exportButton.disabled = true;
-          exportButton.textContent = "Таблицю створено";
           modal.appendChild(successMessage);
-          modal.appendChild(openSpreadsheetButton);
         } catch (error) {
           exportButton.disabled = false;
           exportButton.textContent = originalButtonText;
