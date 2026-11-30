@@ -17,7 +17,7 @@ let buttonsHtml = `
     onclick="location.href='${githubURI}';"
     class="discord-button github"><img src="img/github-logo.svg" alt="ds logo"> Вхід через Github</div>
   
-<div id="g_id_onload" data-client_id="781332895690-mt2k88vbmt8pomoojg5nrup8cvtm4t09.apps.googleusercontent.com"
+<div id="g_id_onload" data-client_id="${importConfig.google_client_id}"
     data-context="signin" data-ux_mode="popup"
     data-login_uri="${googleURI}" data-auto_prompt="false">
   </div>`

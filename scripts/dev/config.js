@@ -113,6 +113,7 @@ switch (status) {
 export let client_url = client;
 export let api_url = api;
 export let ws_api_url = ws_api;
+export let google_client_id = "781332895690-mt2k88vbmt8pomoojg5nrup8cvtm4t09.apps.googleusercontent.com";
 export let showFinishButton = showTestFinishButton;
 export let countStreams = countOfStreams;
 export let adminMode = admMode;

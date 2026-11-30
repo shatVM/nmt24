@@ -1,6 +1,7 @@
 import * as adminPage from "./adminPage.js";
+import * as importConfig from "../dev/config.js";
 
-function showExportModal() {
+function showExportModal(target = "excel") {
   if (document.getElementById("exportModal")) return;
 
   const modal = document.createElement("div");
@@ -95,9 +96,15 @@ function showExportModal() {
   modal.appendChild(collectMarksContainer);
 
   const exportButton = document.createElement("button");
-  exportButton.textContent = "Експортувати";
+  const isGoogleSheets = target === "sheets";
+  exportButton.textContent = isGoogleSheets
+    ? "Створити Google-таблицю"
+    : "Експортувати";
   exportButton.className = "test-footer__button test-footer__submit";
-  exportButton.onclick = () => exportToExcel(orderContainer);
+  exportButton.onclick = () =>
+    isGoogleSheets
+      ? exportToGoogleSheets(orderContainer, exportButton, modal)
+      : exportToExcel(orderContainer);
   modal.appendChild(exportButton);
 
   const closeButton = document.createElement("button");
@@ -110,7 +117,7 @@ function showExportModal() {
   document.body.appendChild(modal);
 }
 
-function exportToExcel(orderContainer) {
+function getSubjectExportData(orderContainer) {
   const collectMarks = document.getElementById("collectMarksCheckbox").checked;
   const dataMap = new Map();
 
@@ -170,6 +177,13 @@ function exportToExcel(orderContainer) {
     }
   });
 
+  if (headers.length === 0) {
+    throw new Error("Оберіть хоча б одну колонку для експорту.");
+  }
+  if (dataMap.size === 0) {
+    throw new Error("Немає результатів для експорту.");
+  }
+
   const data = [headers];
 
   dataMap.forEach((entry) => {
@@ -177,6 +191,19 @@ function exportToExcel(orderContainer) {
     data.push(row);
   });
 
+  return { data, columnWidths };
+}
+
+function exportToExcel(orderContainer) {
+  let exportData;
+  try {
+    exportData = getSubjectExportData(orderContainer);
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
+
+  const { data, columnWidths } = exportData;
     const ws = XLSX.utils.aoa_to_sheet(data);
     ws['!cols'] = columnWidths.map(width => ({ wpx: width }));
     
@@ -219,8 +246,125 @@ function exportToExcel(orderContainer) {
     document.body.removeChild(document.getElementById('exportModal'));
 }
 
+async function callSheetsApi(url, accessToken, method, body) {
+  const response = await fetch(url, {
+    method,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  const responseText = await response.text();
+  const responseData = responseText ? JSON.parse(responseText) : {};
+
+  if (!response.ok) {
+    throw new Error(
+      responseData.error?.message || `Google API error (${response.status})`
+    );
+  }
+  return responseData;
+}
+
+function addSpreadsheetLink(modal, url, message) {
+  const result = document.createElement("p");
+  result.textContent = message;
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Відкрити Google-таблицю";
+  result.append(" ", link);
+  modal.appendChild(result);
+}
+
+function exportToGoogleSheets(orderContainer, exportButton, modal) {
+  let data;
+  try {
+    ({ data } = getSubjectExportData(orderContainer));
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
+
+  const googleIdentity = window.google?.accounts?.oauth2;
+  if (!googleIdentity) {
+    alert(
+      "Не вдалося завантажити Google Identity Services. Оновіть сторінку та спробуйте ще раз."
+    );
+    return;
+  }
+
+  const originalButtonText = exportButton.textContent;
+  exportButton.disabled = true;
+  exportButton.textContent = "Підключення до Google...";
+
+  try {
+    const tokenClient = googleIdentity.initTokenClient({
+      client_id: importConfig.google_client_id,
+      scope: "https://www.googleapis.com/auth/drive.file",
+      callback: async (tokenResponse) => {
+        let spreadsheet;
+        try {
+          if (tokenResponse.error) {
+            throw new Error(
+              tokenResponse.error_description || tokenResponse.error
+            );
+          }
+
+          exportButton.textContent = "Створення таблиці...";
+          spreadsheet = await callSheetsApi(
+            "https://sheets.googleapis.com/v4/spreadsheets",
+            tokenResponse.access_token,
+            "POST",
+            {
+              properties: {
+                title: `Результати НМТ ${new Date().toISOString().slice(0, 10)}`,
+              },
+              sheets: [{ properties: { title: "Результати" } }],
+            }
+          );
+
+          exportButton.textContent = "Запис даних...";
+          await callSheetsApi(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
+              spreadsheet.spreadsheetId
+            )}/values/${encodeURIComponent("Результати!A1")}?valueInputOption=RAW`,
+            tokenResponse.access_token,
+            "PUT",
+            { values: data }
+          );
+
+          exportButton.textContent = "Експортовано";
+          addSpreadsheetLink(
+            modal,
+            spreadsheet.spreadsheetUrl,
+            "Дані успішно експортовано."
+          );
+        } catch (error) {
+          exportButton.disabled = false;
+          exportButton.textContent = originalButtonText;
+          if (spreadsheet?.spreadsheetUrl) {
+            addSpreadsheetLink(
+              modal,
+              spreadsheet.spreadsheetUrl,
+              "Таблицю створено, але запис даних завершився помилкою."
+            );
+          }
+          alert(`Не вдалося експортувати дані в Google Sheets: ${error.message}`);
+        }
+      },
+    });
+    tokenClient.requestAccessToken({ prompt: "" });
+  } catch (error) {
+    exportButton.disabled = false;
+    exportButton.textContent = originalButtonText;
+    alert(`Не вдалося підключитися до Google: ${error.message}`);
+  }
+}
+
 const button = document.getElementsByClassName("exportMarkToExcel")[0];
-button.onclick = showExportModal;
+if (button) button.onclick = () => showExportModal("excel");
 
 if (!window.XLSX) {
   const script = document.createElement("script");
@@ -231,7 +375,12 @@ if (!window.XLSX) {
 }
 
 const buttonAll = document.getElementsByClassName("exportMarkToExcel")[1];
-buttonAll.onclick = allToExcell;
+if (buttonAll) buttonAll.onclick = allToExcell;
+
+const googleSheetsButton = document.querySelector(".exportMarkToGSheet");
+if (googleSheetsButton) {
+  googleSheetsButton.onclick = () => showExportModal("sheets");
+}
 
 //Всі дані з веб-сторінки в ексель
 function allToExcell() {
