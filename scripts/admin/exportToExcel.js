@@ -288,12 +288,14 @@ function prepareGoogleSheetsData(data) {
     averageColumns.push({
       header: "Середній бал НМТ",
       sourceIndexes: nmtColumnIndexes,
+      decimals: 0,
     });
   }
   if (gradeColumnIndexes.length) {
     averageColumns.push({
       header: "Середня оцінка",
       sourceIndexes: gradeColumnIndexes,
+      decimals: 1,
     });
   }
 
@@ -307,32 +309,39 @@ function prepareGoogleSheetsData(data) {
       return Number.isFinite(number) ? number : "";
     });
 
-    const averages = averageColumns.map(({ sourceIndexes }) => {
+    const averages = averageColumns.map(({ sourceIndexes, decimals }) => {
       const scores = sourceIndexes
         .map((index) => row[index])
         .filter((value) => Number.isFinite(value));
       if (scores.length === 0) return "";
       const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
-      return Math.round(average * 100) / 100;
+      const multiplier = 10 ** decimals;
+      return Math.round(average * multiplier) / multiplier;
     });
     values.push(row.concat(averages));
   });
 
-  const numericColumnIndexes = sourceHeaders
-    .map((header, index) => (header === "ПІБ" ? -1 : index))
-    .filter((index) => index !== -1);
-  for (let index = 0; index < averageColumns.length; index += 1) {
-    numericColumnIndexes.push(sourceHeaders.length + index);
-  }
+  const numericColumnFormats = sourceHeaders.reduce((formats, header, index) => {
+    if (header !== "ПІБ") {
+      formats.push({ columnIndex: index, pattern: "0.##" });
+    }
+    return formats;
+  }, []);
+  averageColumns.forEach(({ header }, index) => {
+    numericColumnFormats.push({
+      columnIndex: sourceHeaders.length + index,
+      pattern: header === "Середній бал НМТ" ? "0" : "0.#",
+    });
+  });
 
-  return { values, numericColumnIndexes };
+  return { values, numericColumnFormats };
 }
 
 function createSheetFormattingRequests(
   sheetId,
   rowCount,
   columnCount,
-  numericColumnIndexes
+  numericColumnFormats
 ) {
   const border = {
     style: "SOLID",
@@ -379,7 +388,7 @@ function createSheetFormattingRequests(
   ];
 
   if (rowCount > 1) {
-    numericColumnIndexes.forEach((columnIndex) => {
+    numericColumnFormats.forEach(({ columnIndex, pattern }) => {
       requests.push({
         repeatCell: {
           range: {
@@ -391,7 +400,7 @@ function createSheetFormattingRequests(
           },
           cell: {
             userEnteredFormat: {
-              numberFormat: { type: "NUMBER", pattern: "0.##" },
+              numberFormat: { type: "NUMBER", pattern },
             },
           },
           fields: "userEnteredFormat.numberFormat",
@@ -469,7 +478,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           );
 
           exportButton.textContent = "Запис даних...";
-          const { values, numericColumnIndexes } =
+          const { values, numericColumnFormats } =
             prepareGoogleSheetsData(data);
           await callGoogleApi(
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
@@ -504,7 +513,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
                 sheetId,
                 values.length,
                 values[0].length,
-                numericColumnIndexes
+                numericColumnFormats
               ),
             }
           );
