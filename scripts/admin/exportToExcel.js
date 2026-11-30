@@ -439,7 +439,7 @@ function createSheetFormattingRequests(
           startIndex: 1,
           endIndex: columnCount,
         },
-        properties: { pixelSize: 100 },
+        properties: { pixelSize: 105 },
         fields: "pixelSize",
       },
     });
