@@ -493,6 +493,15 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
     return;
   }
 
+  const spreadsheetWindow = window.open("about:blank", "_blank");
+  if (!spreadsheetWindow) {
+    alert("Дозвольте спливаючі вікна для сайту та спробуйте ще раз.");
+    return;
+  }
+  spreadsheetWindow.opener = null;
+  spreadsheetWindow.document.title = "Створення Google-таблиці";
+  spreadsheetWindow.document.body.textContent = "Підготовка таблиці...";
+
   const originalButtonText = exportButton.textContent;
   exportButton.disabled = true;
   exportButton.textContent = "Підключення до Google...";
@@ -565,13 +574,13 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
           );
 
           exportButton.textContent = "Експортовано";
-          addSpreadsheetLink(
-            modal,
+          spreadsheetWindow.location.replace(
             spreadsheet.webViewLink ||
-              `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`,
-            "Дані успішно експортовано."
+              `https://docs.google.com/spreadsheets/d/${spreadsheet.id}/edit`
           );
+          modal.remove();
         } catch (error) {
+          spreadsheetWindow.close();
           exportButton.disabled = false;
           exportButton.textContent = originalButtonText;
           if (spreadsheet?.id) {
@@ -590,6 +599,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
     });
     tokenClient.requestAccessToken({ prompt: "" });
   } catch (error) {
+    spreadsheetWindow.close();
     exportButton.disabled = false;
     exportButton.textContent = originalButtonText;
     alert(`Не вдалося підключитися до Google: ${error.message}`);
