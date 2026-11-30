@@ -114,6 +114,7 @@ export let client_url = client;
 export let api_url = api;
 export let ws_api_url = ws_api;
 export let google_client_id = "781332895690-mt2k88vbmt8pomoojg5nrup8cvtm4t09.apps.googleusercontent.com";
+export let google_sheets_client_id = "315679859048-n18poosa0tslptmqdlk3ev794fruts5n.apps.googleusercontent.com";
 export let google_sheets_folder_id = "1qRbDnV67EmR0xMo67brLODMJ3dUv35og";
 export let showFinishButton = showTestFinishButton;
 export let countStreams = countOfStreams;

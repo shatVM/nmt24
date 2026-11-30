@@ -294,6 +294,12 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
     );
     return;
   }
+  if (!importConfig.google_sheets_client_id) {
+    alert(
+      "Спочатку налаштуйте окремий Google OAuth Client ID для експорту в Google Sheets."
+    );
+    return;
+  }
 
   const originalButtonText = exportButton.textContent;
   exportButton.disabled = true;
@@ -301,7 +307,7 @@ function exportToGoogleSheets(orderContainer, exportButton, modal) {
 
   try {
     const tokenClient = googleIdentity.initTokenClient({
-      client_id: importConfig.google_client_id,
+      client_id: importConfig.google_sheets_client_id,
       scope: "https://www.googleapis.com/auth/drive.file",
       callback: async (tokenResponse) => {
         let spreadsheet;
