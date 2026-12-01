@@ -2,6 +2,9 @@ import * as impPopups from "./components/popups.js";
 import * as importConfig from "./dev/config.js";
 import * as impHttp from "./http/api-router.js";
 
+let currentPassingUsers = new Map();
+let currentPassingActionInProgress = false;
+
 // Ініціалізація сторінки
 adminLogin();
 initStaticEventListeners();
@@ -12,16 +15,26 @@ initStaticEventListeners();
  * @returns {string} - Відформатований час у форматі "ГГ:ХВ".
  */
 function formatTime(startTime) {
-    if (!startTime) return "";
-    const ms = Date.now() - startTime;
+    const timestamp = parseStartTime(startTime);
+    if (!Number.isFinite(timestamp)) return "—";
+
+    const ms = Math.max(0, Date.now() - timestamp);
     const totalMinutes = Math.floor(ms / 60000);
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
 }
 
+function parseStartTime(startTime) {
+    if (typeof startTime === "number") return startTime;
+    if (typeof startTime === "string" && startTime.trim() !== "" && Number.isFinite(Number(startTime))) {
+        return Number(startTime);
+    }
+    return Date.parse(startTime);
+}
+
 function formatStartDate(startTime) {
-    const date = new Date(startTime);
+    const date = new Date(parseStartTime(startTime));
     if (Number.isNaN(date.getTime())) return "—";
 
     const day = String(date.getDate()).padStart(2, "0");
@@ -29,9 +42,19 @@ function formatStartDate(startTime) {
     return `${day}.${month}.${date.getFullYear()}`;
 }
 
+function formatStartClock(startTime) {
+    const date = new Date(parseStartTime(startTime));
+    if (Number.isNaN(date.getTime())) return "—";
+
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    return `${hours}:${minutes}`;
+}
+
 function createUserTestTimeHTML(startTime) {
     return `
       <span title="Дата початку тесту">📅 ${formatStartDate(startTime)}</span>
+      <span title="Час початку тесту">🕒 ${formatStartClock(startTime)}</span>
       <span title="Тривалість тесту">⏱ ${formatTime(startTime)}</span>
     `;
 }
@@ -116,6 +139,7 @@ async function appendData() {
     try {
         const { data: users } = await impHttp.getAllCurrentPassingUsers();
         const usersContainer = document.querySelector(".admin-page__users");
+        currentPassingUsers = new Map(users.map(user => [String(user.email), user]));
         
         if (users.length === 0) {
             usersContainer.innerHTML = "<h4>Зараз немає користувачів, які проходять тести</h4>";
@@ -348,13 +372,18 @@ function initStaticEventListeners() {
         }
 
         // Кнопка видалення
-        if (target.classList.contains("result-item__name_btn_remove")) {
-            const userBlock = target.closest('.admin-page__users-user');
-            const userName = target.dataset.userName;
-            const userEmail = userBlock?.dataset.userEmail;
-            if (userName && userEmail) {
-                confirmUserRemoval(userBlock, userName, userEmail);
-            }
+        const removeButton = target.closest(".result-item__name_btn_remove");
+        if (removeButton) {
+            const userEmail = removeButton.closest('.admin-page__users-user')?.dataset.userEmail;
+            const user = currentPassingUsers.get(String(userEmail));
+            if (user) confirmDeleteUsers([user]);
+        }
+
+        const finishButton = target.closest(".result-item__name_btn_finish");
+        if (finishButton) {
+            const userEmail = finishButton.closest(".admin-page__users-user")?.dataset.userEmail;
+            const user = currentPassingUsers.get(String(userEmail));
+            if (user) confirmFinishUsers([user]);
         }
     });
 
@@ -372,6 +401,16 @@ function initStaticEventListeners() {
         if (event.target.matches(".delete-check-box.test-check-box")) {
             updateSelectAllButtonState();
         }
+    });
+
+    const deleteSelectedButton = document.querySelector(".delete-current-passing-users");
+    deleteSelectedButton.addEventListener("click", () => {
+        confirmDeleteUsers(getSelectedUsers());
+    });
+
+    const finishSelectedButton = document.querySelector(".admin-page__finish-test");
+    finishSelectedButton.addEventListener("click", () => {
+        confirmFinishUsers(getSelectedUsers());
     });
 
     const refreshButton = document.querySelector(".admin-page__refresh-button");
@@ -392,39 +431,155 @@ function initStaticEventListeners() {
 
         collapseAllButton.textContent = buttonText;
     });
+
+    updateSelectAllButtonState();
 }
 
-/**
- * Відображає спливаюче вікно для підтвердження видалення користувача.
- * @param {HTMLElement} userBlock - Блок користувача.
- * @param {string} name - Ім'я користувача.
- * @param {string} email - Email користувача.
- */
-function confirmUserRemoval(userBlock, name, email) {
-    const popupText = `Видалити користувача <h2>${name}?</h2>`;
-    const popupObj = impPopups.yesNoPopup(popupText);
-    document.querySelector("main").appendChild(popupObj.popup);
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+    })[character]);
+}
 
-    popupObj.yesButton.addEventListener("click", async (e) => {
-        e.preventDefault();
+function openActionConfirmation(message, onConfirm) {
+    if (currentPassingActionInProgress) return;
+
+    const popupObj = impPopups.yesNoPopup(message);
+    document.querySelector("main").appendChild(popupObj.popup);
+    popupObj.yesButton.addEventListener("click", async event => {
+        event.preventDefault();
         popupObj.popup.remove();
-        try {
-            const response = await impHttp.removeCurrentPassingUserByEmail(email);
-            if (response.status === 200) {
-                userBlock.remove();
-                updateH2Count();
-            } else {
-                alert("Помилка видалення!");
+        await onConfirm();
+    });
+    popupObj.noButton.addEventListener("click", event => {
+        event.preventDefault();
+        popupObj.popup.remove();
+    });
+}
+
+async function runCurrentPassingAction(action) {
+    if (currentPassingActionInProgress) return;
+    currentPassingActionInProgress = true;
+    updateSelectAllButtonState();
+    try {
+        await action();
+    } finally {
+        currentPassingActionInProgress = false;
+        updateSelectAllButtonState();
+    }
+}
+
+function confirmDeleteUsers(users) {
+    if (!users.length || currentPassingActionInProgress) return;
+    const names = users.map(user => `<li>${escapeHtml(user.name || user.email)}</li>`).join("");
+    const message = users.length === 1
+        ? `Видалити активне проходження користувача?<ul>${names}</ul>`
+        : `Видалити активні проходження для ${users.length} користувачів?<ul>${names}</ul>`;
+
+    openActionConfirmation(message, async () => {
+        await runCurrentPassingAction(async () => {
+            const failedUsers = [];
+            let deletedCount = 0;
+
+            for (const user of users) {
+                try {
+                    const response = await impHttp.removeCurrentPassingUserByEmail(user.email);
+                    if (response?.status !== 200) {
+                        const reason = response?.data?.message || `HTTP ${response?.status ?? "невідома помилка"}`;
+                        throw new Error(reason);
+                    }
+                    deletedCount++;
+                    currentPassingUsers.delete(String(user.email));
+                } catch (error) {
+                    console.error(`Не вдалося видалити активне проходження ${user.email}:`, error);
+                    failedUsers.push(`${user.name || user.email}: ${error.message}`);
+                }
             }
-        } catch (error) {
-            console.error("Помилка при видаленні:", error);
-            alert("Помилка видалення!");
+
+            await appendData();
+            if (failedUsers.length) {
+                alert(`Видалено: ${deletedCount} з ${users.length}.\nНе вдалося видалити:\n${failedUsers.join("\n")}`);
+            } else {
+                alert(`Видалено активних проходжень: ${deletedCount}.`);
+            }
+        });
+    });
+}
+
+function createFinishPayload(user) {
+    const clientId = user.id || user.userId || user._id;
+    if (!user.email || !clientId || !Array.isArray(user.tests) || user.tests.length === 0) {
+        throw new Error(`Для ${user.name || user.email || "користувача"} бракує даних для завершення тесту.`);
+    }
+
+    const answers = user.tests.map(test => {
+        if (test.testId == null || !Array.isArray(test.answers)) {
+            throw new Error(`Некоректні збережені відповіді у тесті ${test.name || test.testId || ""}.`);
         }
+        return {
+            testId: test.testId,
+            answers: JSON.stringify(test.answers),
+        };
     });
 
-    popupObj.noButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        popupObj.popup.remove();
+    return {
+        email: user.email,
+        name: user.name || "Невідомий користувач",
+        clientId,
+        answers,
+    };
+}
+
+function confirmFinishUsers(users) {
+    if (!users.length || currentPassingActionInProgress) return;
+
+    let finishPayloads;
+    try {
+        finishPayloads = users.map(createFinishPayload);
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
+    const names = finishPayloads.map(user => `<li>${escapeHtml(user.name)}</li>`).join("");
+    const message = `Завершити тестування та надіслати збережені відповіді на перевірку для ${users.length} користувачів?<ul>${names}</ul>`;
+    openActionConfirmation(message, async () => {
+        await runCurrentPassingAction(async () => {
+            let finishedCount = 0;
+            const failedUsers = [];
+
+            for (const user of finishPayloads) {
+                try {
+                    const removeResponse = await impHttp.removeCurrentPassingUserByEmail(user.email);
+                    if (removeResponse?.status !== 200) {
+                        const reason = removeResponse?.data?.message || `HTTP ${removeResponse?.status ?? "невідома помилка"}`;
+                        throw new Error(`Не вдалося зняти активне проходження: ${reason}`);
+                    }
+                    currentPassingUsers.delete(String(user.email));
+
+                    const finishResponse = await impHttp.finishTest(user.answers, user.name, user.clientId);
+                    if (finishResponse?.status !== 200) {
+                        const reason = finishResponse?.data?.message || `HTTP ${finishResponse?.status ?? "невідома помилка"}`;
+                        throw new Error(`Активне проходження видалено, але відповіді не перевірено: ${reason}`);
+                    }
+                    finishedCount++;
+                } catch (error) {
+                    console.error(`Не вдалося завершити тестування ${user.email}:`, error);
+                    failedUsers.push(`${user.name}: ${error.message}`);
+                }
+            }
+
+            await appendData();
+            if (failedUsers.length) {
+                alert(`Успішно завершено: ${finishedCount} з ${users.length}.\nПроблеми:\n${failedUsers.join("\n")}`);
+            } else {
+                alert(`Тестування завершено для користувачів: ${finishedCount}.`);
+            }
+        });
     });
 }
 
@@ -455,18 +610,45 @@ function updateH2Count() {
 
 function updateSelectAllButtonState() {
     const selectAllButton = document.querySelector(".selectAll");
-    if (!selectAllButton) return;
-
     const checkboxes = [...document.querySelectorAll(".admin-page__users-user .delete-check-box.test-check-box")];
+    const selectedCheckboxes = checkboxes.filter(checkbox => checkbox.checked);
     const allChecked = checkboxes.length > 0 && checkboxes.every(checkbox => checkbox.checked);
-    selectAllButton.textContent = allChecked ? "Зняти вибір" : "✅ Обрати всі";
-    selectAllButton.disabled = checkboxes.length === 0;
-    selectAllButton.setAttribute("aria-pressed", String(allChecked));
+    if (selectAllButton) {
+        selectAllButton.textContent = allChecked ? "Зняти вибір" : "✅ Обрати всі";
+        selectAllButton.disabled = checkboxes.length === 0 || currentPassingActionInProgress;
+        selectAllButton.setAttribute("aria-pressed", String(allChecked));
+    }
+
+    const hasSelection = selectedCheckboxes.length > 0;
+    const deleteSelectedButton = document.querySelector(".delete-current-passing-users");
+    const finishSelectedButton = document.querySelector(".admin-page__finish-test");
+    const refreshButton = document.querySelector(".admin-page__refresh-button");
+    if (deleteSelectedButton) deleteSelectedButton.disabled = !hasSelection || currentPassingActionInProgress;
+    if (finishSelectedButton) finishSelectedButton.disabled = !hasSelection || currentPassingActionInProgress;
+    if (refreshButton) refreshButton.disabled = currentPassingActionInProgress;
+    document.querySelectorAll(".result-item__name_btn_remove, .result-item__name_btn_finish")
+        .forEach(button => {
+            button.disabled = currentPassingActionInProgress;
+        });
+}
+
+function getSelectedUsers() {
+    const selectedEmails = [...document.querySelectorAll(
+        ".admin-page__users-user .delete-check-box.test-check-box:checked"
+    )]
+        .map(checkbox => checkbox.closest(".admin-page__users-user")?.dataset.userEmail)
+        .filter(Boolean);
+
+    return [...new Set(selectedEmails)]
+        .map(email => currentPassingUsers.get(String(email)))
+        .filter(Boolean);
 }
 
 /**
  * Ініціалізує автоматичне оновлення сторінки.
  */
 function initRefreshing() {
-    setInterval(adminPage, 60000);
+    setInterval(() => {
+        if (!currentPassingActionInProgress) adminPage();
+    }, 60000);
 }
