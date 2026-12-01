@@ -329,7 +329,7 @@ function createSubjectResultBlock(testResult) {
     </p>
   -->
   
-  <button class="admin-page__delete">Видалити</button>
+  <button type="button" class="admin-page__delete icon-action-button" aria-label="Видалити тест" title="Видалити тест"><img src="img/trash.svg" alt=""></button>
   
 
   </div>

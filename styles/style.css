@@ -340,6 +340,25 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   opacity: 0.65;
 }
 
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).icon-action-button {
+  display: inline-flex;
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-action-button img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
 button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__refresh-button,
 button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__reload:not(.active),
 button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__hide,

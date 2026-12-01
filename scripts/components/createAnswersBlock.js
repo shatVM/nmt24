@@ -170,8 +170,8 @@ export function createSubjectResultBlock(
           ${nmt200 ? `НМТ: <b>${nmt200}</b>` : ""}       
           Оцінка: <b>${nmt12}</b> 
         </p>
-        ${isAdmin ? "<button class='admin-page__delete'>Видалити</button>" : ""}
-        ${isAdmin ? "<button class='admin-page__hide'>Приховати</button>" : ""}
+        ${isAdmin ? "<button type='button' class='admin-page__delete icon-action-button' aria-label='Видалити результат' title='Видалити результат'><img src='img/trash.svg' alt=''></button>" : ""}
+        ${isAdmin ? "<button type='button' class='admin-page__hide icon-action-button' aria-label='Приховати результат' title='Приховати результат'><img src='img/visibility.png' alt=''></button>" : ""}
     </div>  
     <div class="result-item__answers answers-block"></div>
     `;
