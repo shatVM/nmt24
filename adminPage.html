@@ -37,66 +37,73 @@
 
       <div class="admin-page__container">
         <div class="admin-page__content">
-          <div class="page__header">
+          <div class="page__header admin-page__filter-panel">
             <h2>Фільтри та сортування</h2>
             <div class="selectors">
               <div class="selector">
+                <label for="subject-input">Предмет</label>
                 <select class="selectSubject" name="" id="subject-input">
                   <option value="null">Всі предмети</option>
                 </select>
 
-                <select class="selectVariant" name="" id="variant-input" style="display: none;">
-                  <option value="null">Варіант</option>
+                <label for="variant-input">Варіант</label>
+                <select class="selectVariant" name="" id="variant-input">
+                  <option value="null">Всі варіанти</option>
                 </select>
               </div>
 
               <div class="selector">
-                <input type="date" class=" selectDate" />
+                <label for="pass-date-input">Дата проходження</label>
+                <input type="date" class="selectDate" id="pass-date-input" />
               </div>
               <div class="selector">
-                <select class=" selectGroup" name="" id="group-input">
+                <label for="group-input">Група та підгрупа</label>
+                <select class="selectGroup" name="" id="group-input">
                   <option value="null">Всі групи</option>
                 </select>
-                <select class="selectSubgroup">
+                <select class="selectSubgroup" id="subgroup-input" aria-label="Підгрупа">
                   <option value="null">Всі підгрупи</option>
                 </select>
               </div>
 
               <div class="selector">
+                <label for="name-input">Учень</label>
                 <select class="selectStudent" name="" id="name-input">
                   <option value="null">Всі учні</option>
                 </select>
               </div>
 
               <div class="selector">
-                <select class=" selectMark" name="" id="mark-input">
+                <label for="mark-input">Оцінка</label>
+                <select class="selectMark" name="" id="mark-input">
                   <option value="null">Всі оцінки</option>
                 </select>
               </div>
 
 
             </div>
-            <button class="test-footer__button reset-filters">Скинути фільтри</button>
-            <div class="sort-buttons">
-              <button class="test-footer__button sortByName">Сортувати за прізвищем</button>
-              <button class="test-footer__button sortByTest">Сортувати за тестом</button>
-              <button class="test-footer__button sortByDate">Сортувати за датою</button>
-              <button class="test-footer__button sortByNMT">Сортувати за НМТ</button>
-              <button class="test-footer__button sortByMark">Сортувати за оцінкою</button>
+            <button type="button" class="test-footer__button reset-filters">Очистити фільтри</button>
+            <h3 class="admin-page__filter-section-title">Сортування</h3>
+            <div class="sort-buttons admin-page__sort-buttons">
+              <button type="button" class="test-footer__button sortByName">За прізвищем</button>
+              <button type="button" class="test-footer__button sortByTest">За тестом</button>
+              <button type="button" class="test-footer__button sortByDate">За датою</button>
+              <button type="button" class="test-footer__button sortByNMT">За НМТ</button>
+              <button type="button" class="test-footer__button sortByMark">За оцінкою</button>
+            </div>
+            <h3 class="admin-page__filter-section-title">Експорт та дії з результатами</h3>
+            <div class="export-buttons">
+              <button type="button" class="test-footer__button PassedTests">Пройдені тести</button>
+              <button type="button" class="test-footer__button exportMarkToExcel">По предметам в EXCEL</button>
+              <button type="button" class="test-footer__button exportMarkToExcel">Всі дані в EXCEL</button>
+              <button type="button" class="test-footer__button copyMark">Копіювати оцінки НЗ</button>
+              <button type="button" class="test-footer__button exportMarkToGSheet">По предметам в GSheet</button>
             </div>
             <div class="export-buttons">
-              <button class="test-footer__button PassedTests">Пройдені тести</button> 
-              <button class="test-footer__button exportMarkToExcel">По предметам в EXCEL</button>
-              <button class="test-footer__button exportMarkToExcel">Всі дані в EXCEL</button>
-              <button class="test-footer__button copyMark">Копіювати оцінки НЗ</button>
-              <button class="test-footer__button exportMarkToGSheet">По предметам в GSheet</button>
-            </div>
-            <div class="export-buttons">
-              <button class="test-footer__button selectAll">✅ Обрати всі</button>
-              <button class="test-footer__button admin-page__delete deleteResult icon-action-button" type="button" aria-label="Видалити обрані" title="Видалити обрані"><img src="img/trash.svg" alt=""></button>
-              <button class="test-footer__button admin-page__hide hideResult icon-action-button" type="button" aria-label="Приховати обрані" title="Приховати обрані"><img src="img/eye-off.svg" alt=""></button>
-              <button class="test-footer__button admin-page__reload reloadResult">Запустити автооновлення</button>
-              <button class="test-footer__button"> </button>     
+              <button type="button" class="test-footer__button selectAll">Обрати всі</button>
+              <button type="button" class="test-footer__button admin-page__delete deleteResult">Видалити обрані</button>
+              <button type="button" class="test-footer__button admin-page__hide hideResult">Приховати обрані</button>
+              <button type="button" class="test-footer__button admin-page__reload reloadResult">Запустити автооновлення</button>
             </div>
           </div>
           <h2>Пройдені тести</h2>

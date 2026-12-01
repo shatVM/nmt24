@@ -119,119 +119,65 @@ function showAllUsers(usersInfo) {
 }
 
 export function getFilrationParams() {
+  const getValue = (selector) => {
+    const value = document.querySelector(selector)?.value;
+    return value && value !== "null" ? value : null;
+  };
 
-  let student = document.querySelector(".selectStudent")?.getAttribute("value");
-  if (!student || student == "null") {
-    student = null;
-  }
-
-  let group = document.querySelector(".selectGroup")?.getAttribute("value");
-  if (!group || group == "null") {
-    group = null;
-  }
-
-  let subgroup = document.querySelector(".selectSubgroup")?.getAttribute("value");
-  if (!subgroup || subgroup == "null") {
-    subgroup = null;
-  }
-
-  let subject = document.querySelector(".selectSubject")?.getAttribute("value");
-  //console.log('subject ', subject);
-  if (!subject || subject == "null") {
-    subject = null;
-  }
-  if (typeof subject == "string") {
-    subject = JSON.parse(subject);
-  }
-
-  let variant = document.querySelector(".selectVariant")?.getAttribute("value");
-  if (!variant || variant == "null" || variant == "Всі варіанти") {
-    variant = null;
-  }
-  if (typeof variant == "string") {
-    variant = JSON.parse(variant);
-  }
-
-  let date = document.querySelector(".selectDate")?.getAttribute("value");
-  if (!date || date == "null") {
-    date = null;
-  }
-  if (typeof date == "string") {
-    date = JSON.parse(date);
-  }
-
-  let mark = document.querySelector(".selectMark")?.getAttribute("value");
-  if (!mark || mark == "null") {
-    mark = null;
-  }
-  if (typeof mark == "string") {
-    mark = JSON.parse(mark);
-  }
-
-  return { student, group, subgroup, subject, variant, date, mark };
+  return {
+    student: getValue(".selectStudent"),
+    group: getValue(".selectGroup"),
+    subgroup: getValue(".selectSubgroup"),
+    subject: getValue(".selectSubject"),
+    variant: getValue(".selectVariant"),
+    date: getValue(".selectDate"),
+    mark: getValue(".selectMark"),
+  };
 }
 
 // Функція для збереження параметрів фільтрації
 function saveFilterParams() {
   const params = getFilrationParams();
-  //console.log('params ', params);
   localStorage.setItem('filterParams', JSON.stringify(params));
 }
 
 // Функція для відновлення параметрів фільтрації
 function restoreFilterParams() {
   const savedParams = JSON.parse(localStorage.getItem('filterParams') || '{}');
-  const selects = document.querySelectorAll('select');
-  selects.forEach(select => {
-    if (savedParams[select.className]) {
-      select.value = savedParams[select.className];
-      select.setAttribute('value', savedParams[select.className]);
+  const setSelectValue = (selector, value) => {
+    const select = document.querySelector(selector);
+    if (!select || value == null) return;
+    const stringValue = String(value);
+    if (Array.from(select.options).some((option) => option.value === stringValue)) {
+      select.value = stringValue;
     }
-  });
+  };
 
-  const subjectInput = document.querySelector('.selectSubject');
-  if (savedParams.subject) {
-    subjectInput.value = JSON.stringify(savedParams.subject);
-    subjectInput.setAttribute('value', JSON.stringify(savedParams.subject));
+  setSelectValue(".selectSubject", savedParams.subject);
+  setSelectValue(".selectGroup", savedParams.group);
+  setSelectValue(".selectSubgroup", savedParams.subgroup);
+  setSelectValue(".selectStudent", savedParams.student);
+  setSelectValue(".selectMark", savedParams.mark);
+
+  const variantSelect = document.querySelector(".selectVariant");
+  if (variantSelect && savedParams.variant != null) {
+    variantSelect.dataset.pendingValue = String(savedParams.variant);
   }
 
-  const variantInput = document.querySelector('.selectVariant');
-  if (savedParams.variant) {
-    variantInput.value = savedParams.variant;
-    variantInput.setAttribute('value', savedParams.variant);
+  const dateInput = document.querySelector(".selectDate");
+  if (dateInput && savedParams.date) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(savedParams.date))) {
+      dateInput.value = String(savedParams.date);
+    } else {
+      const savedDate = new Date(savedParams.date);
+      if (!Number.isNaN(savedDate.getTime())) {
+        const year = savedDate.getFullYear();
+        const month = String(savedDate.getMonth() + 1).padStart(2, "0");
+        const day = String(savedDate.getDate()).padStart(2, "0");
+        dateInput.value = `${year}-${month}-${day}`;
+      }
+    }
   }
-
-  const dateInput = document.querySelector('.selectDate');
-  if (savedParams.date) {
-    dateInput.value = new Date(savedParams.date).toISOString().split('T')[0];
-    dateInput.setAttribute('value', savedParams.date);
-  }
-
-  const groupInput = document.querySelector('.selectGroup');
-  if (savedParams.group) {
-    groupInput.value = savedParams.group;
-    groupInput.setAttribute('value', savedParams.group);
-  }
-
-  const subgroupInput = document.querySelector('.selectSubgroup');
-  if (savedParams.subgroup) {
-    subgroupInput.value = savedParams.subgroup;
-    subgroupInput.setAttribute('value', savedParams.subgroup);
-  }
-
-  const studentInput = document.querySelector('.selectStudent');
-  if (savedParams.student) {
-    studentInput.value = savedParams.student;
-    studentInput.setAttribute('value', savedParams.student);
-  }
-
-  const markInput = document.querySelector('.selectMark');
-  if (savedParams.mark) {
-    markInput.value = savedParams.mark;
-    markInput.setAttribute('value', savedParams.mark);
-  }
-
-
 }
 
 // Функція для збереження параметрів сортування
@@ -243,9 +189,14 @@ function saveSortParams(key, direction) {
 // Функція для відновлення параметрів сортування
 function restoreSortParams() {
   const savedParams = JSON.parse(localStorage.getItem('sortParams') || '{}');
-  if (savedParams.key) {
-    applySorting(savedParams.key, savedParams.direction);
+  const allowedKeys = ["date", "name", "test", "nmt", "mark"];
+  if (allowedKeys.includes(savedParams.key)) {
+    currentSort = {
+      key: savedParams.key,
+      direction: savedParams.direction === "asc" ? "asc" : "desc",
+    };
   }
+  applySorting(currentSort.key, currentSort.direction);
 }
 
 function applySorting(key, direction) {
@@ -268,6 +219,14 @@ function applySorting(key, direction) {
           valueA = a.querySelector(".result-item__title")?.textContent.trim().toLowerCase() || "";
           valueB = b.querySelector(".result-item__title")?.textContent.trim().toLowerCase() || "";
           return direction === 'asc' ? valueA.localeCompare(valueB, 'uk') : valueB.localeCompare(valueA, 'uk');
+
+        case 'date': {
+          const dateA = Number(a.dataset.passDate);
+          const dateB = Number(b.dataset.passDate);
+          const timestampA = Number.isFinite(dateA) ? dateA : Date.parse(a.dataset.passDate) || 0;
+          const timestampB = Number.isFinite(dateB) ? dateB : Date.parse(b.dataset.passDate) || 0;
+          return direction === 'asc' ? timestampA - timestampB : timestampB - timestampA;
+        }
 
         case 'nmt':
           valueA = a.querySelector(".result-item__score")?.textContent.match(/НМТ:\s*(\d+|\D+)/)?.[1] || "0";
@@ -322,6 +281,7 @@ function setupSortButton(buttonClass, sortKey) {
 
 setupSortButton(".sortByName", "name");
 setupSortButton(".sortByTest", "test");
+setupSortButton(".sortByDate", "date");
 setupSortButton(".sortByNMT", "nmt");
 setupSortButton(".sortByMark", "mark");
 
@@ -360,8 +320,8 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
     // Оновлюємо варіанти тестів при зміні предмету
 
+    updateVariants(usersAnswersInfo);
     updateResults(usersAnswersInfo);
-    updateVariants();
     saveFilterParams();
   });
 
@@ -388,8 +348,10 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
     return;
   }
 
-  let uniqueGroups = new Set(usersAnswersInfo.map((user) => user.group));
-  uniqueGroups = Array.from(uniqueGroups).sort();
+  let uniqueGroups = new Set(
+    usersAnswersInfo.map((user) => String(user.group || "").trim()).filter(Boolean)
+  );
+  uniqueGroups = Array.from(uniqueGroups).sort((a, b) => a.localeCompare(b, "uk"));
 
   uniqueGroups.forEach((group) => {
     let option = document.createElement("option");
@@ -416,13 +378,7 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
       let filteredUsers = usersInfo;
 
       if (groupValue) {
-        filteredUsers = filteredUsers.filter(user => user.group === groupValue);
-      }
-
-      // Перевіряємо вибрану підгрупу
-      let selectedSubgroup = document.querySelector(".selectSubgroup")?.getAttribute("value");
-      if (selectedSubgroup && selectedSubgroup !== "null") {
-        filteredUsers = filteredUsers.filter(user => user.subgroup === selectedSubgroup);
+        filteredUsers = filteredUsers.filter(user => String(user.group) === groupValue);
       }
 
       // Сортуємо по імені
@@ -447,20 +403,21 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
       // Очищаємо поточний список
       subgroupSelect.innerHTML = '<option value="null">Всі підгрупи</option>';
 
-      if (groupValue) {
-        // Знаходимо унікальні підгрупи для вибраної групи
-        let groupUsers = usersInfo.filter(user => user.group === groupValue);
-        let uniqueSubgroups = [...new Set(groupUsers.map(user => user.subgroup))].filter(Boolean);
-        uniqueSubgroups.sort();
+      const groupSubgroups = groupValue
+        ? [...new Set(
+          [...usersInfo, ...usersAnswersInfo]
+            .filter(user => String(user.group) === groupValue)
+            .map(user => String(user.subgroup || "").trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }))
+        : allSubgroups;
 
-        // Додаємо підгрупи
-        uniqueSubgroups.forEach((subgroup) => {
-          let option = document.createElement("option");
-          option.setAttribute("value", subgroup);
-          option.innerHTML = `Підгрупа ${subgroup}`;
-          subgroupSelect.appendChild(option);
-        });
-      }
+      groupSubgroups.forEach((subgroup) => {
+        let option = document.createElement("option");
+        option.value = subgroup;
+        option.textContent = `Підгрупа ${subgroup}`;
+        subgroupSelect.appendChild(option);
+      });
 
       // Скидаємо вибрану підгрупу
       subgroupSelect.value = "null";
@@ -479,13 +436,6 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
   }
 
   selectDate.addEventListener("change", function (e) {
-    let dateValue = new Date(selectDate.value).setHours(0, 0, 0, 0);
-
-    if (dateValue == "null" || !dateValue) {
-      dateValue = null;
-    }
-    selectDate.setAttribute("value", dateValue);
-
     updateResults(usersAnswersInfo);
     saveFilterParams();
   });
@@ -517,7 +467,7 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
     // Якщо вибрано студента, автоматично встановлюємо його групу і підгрупу
     if (studentValue) {
-      const selectedStudent = usersInfo.find(user => user._id === studentValue);
+      const selectedStudent = usersInfo.find(user => String(user._id) === studentValue);
       if (selectedStudent) {
         // Встановлюємо групу
         let groupSelect = document.querySelector(".selectGroup");
@@ -539,8 +489,7 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
     saveFilterParams();
   });
 
-  //Вибір оцінки для фільтрації результатів за оцінкою .result-item__score b:last-child
-
+  // Фільтр за оцінкою.
   let markSelect = document.querySelector(".selectMark");
   if (markSelect) {
     // Додаємо опції для оцінок від 1 до 12
@@ -552,22 +501,6 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
     }
 
     markSelect.addEventListener("change", function (e) {
-      let selectedOption = markSelect.options[markSelect.selectedIndex];
-      let markValue = selectedOption.value;
-      if (markValue == "null") {
-        markValue = null;
-      }
-
-      let resultsBlock = document.querySelector(".user-results");
-      let resultItems = Array.from(resultsBlock.querySelectorAll(".result-item"));
-      resultItems.forEach(item => {
-        let userMarkValue = item.querySelector(".result-item__score")?.textContent.match(/Оцінка:\s*(\d+)/)[1] || "0";
-        console.log('userMarkValue ', userMarkValue);
-      });
-
-
-      markSelect.setAttribute("value", markValue);
-
       updateResults(usersAnswersInfo);
       saveFilterParams();
     });
@@ -575,9 +508,14 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
   // Додаємо вибір підгрупи
   let subgroupSelect = document.querySelector(".selectSubgroup");
+  const allSubgroups = [...new Set(
+    [...usersInfo, ...usersAnswersInfo]
+      .map((user) => String(user.subgroup || "").trim())
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }));
+
   if (subgroupSelect) {
-    const subgroups = ["1", "2"];
-    subgroups.forEach((subgroup) => {
+    allSubgroups.forEach((subgroup) => {
       let option = document.createElement("option");
       option.setAttribute("value", subgroup);
       option.innerHTML = `Підгрупа ${subgroup}`;
@@ -602,14 +540,14 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
         let filteredUsers = usersInfo;
 
         // Перевіряємо вибрану групу
-        let selectedGroup = document.querySelector(".selectGroup")?.getAttribute("value");
+        let selectedGroup = document.querySelector(".selectGroup")?.value;
         if (selectedGroup && selectedGroup !== "null") {
-          filteredUsers = filteredUsers.filter(user => user.group === selectedGroup);
+          filteredUsers = filteredUsers.filter(user => String(user.group) === selectedGroup);
         }
 
         // Фільтруємо по підгрупі
         if (subgroupValue) {
-          filteredUsers = filteredUsers.filter(user => user.subgroup === subgroupValue);
+          filteredUsers = filteredUsers.filter(user => String(user.subgroup) === subgroupValue);
         }
 
         // Сортуємо по імені
@@ -645,29 +583,42 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
       document.querySelector(".selectMark").value = "null";
       document.querySelector(".selectVariant").value = "null";
 
-      // Скидаємо атрибути
-      const selectors = [
-        ".selectSubject",
-        ".selectStudent",
-        ".selectGroup",
-        ".selectSubgroup",
-        ".selectDate",
-        ".selectMark",
-        ".selectVariant"
-      ];
+      const studentSelect = document.querySelector(".selectStudent");
+      const subgroupSelect = document.querySelector(".selectSubgroup");
+      if (studentSelect) {
+        studentSelect.innerHTML = '<option value="null">Всі учні</option>';
+        usersInfo
+          .slice()
+          .sort((a, b) => a.name.localeCompare(b.name, "uk"))
+          .forEach((user) => {
+            const option = document.createElement("option");
+            option.value = user._id;
+            option.textContent = user.name;
+            studentSelect.appendChild(option);
+          });
+        studentSelect.value = "null";
+      }
 
-      selectors.forEach(selector => {
-        document.querySelector(selector)?.setAttribute("value", null);
-      });
+      if (subgroupSelect) {
+        subgroupSelect.innerHTML = '<option value="null">Всі підгрупи</option>';
+        allSubgroups.forEach((subgroup) => {
+          const option = document.createElement("option");
+          option.value = subgroup;
+          option.textContent = `Підгрупа ${subgroup}`;
+          subgroupSelect.appendChild(option);
+        });
+        subgroupSelect.value = "null";
+      }
 
       localStorage.removeItem('filterParams');
+      updateVariants(usersAnswersInfo);
       updateResults(usersAnswersInfo);
       saveFilterParams();
     });
   }
 
   // Додаємо збереження параметрів при зміні селектів
-  const selectors = [".selectSubject", ".selectStudent", ".selectGroup", ".selectSubgroup", ".selectDate", ".selectMark"];
+  const selectors = [".selectSubject", ".selectStudent", ".selectGroup", ".selectSubgroup", ".selectDate", ".selectMark", ".selectVariant"];
   selectors.forEach(selector => {
     document.querySelector(selector)?.addEventListener("change", function () {
       saveFilterParams();
@@ -676,6 +627,7 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
   // Відновлюємо збережені параметри при завантаженні
   restoreFilterParams();
+  updateVariants(usersAnswersInfo);
   updateResults(usersAnswersInfo);
   restoreSortParams();
   // let allTestsResponse = await impHttp.getAllTestsFromDB(testsIds);
@@ -697,12 +649,13 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
 // Функція оновлення результатів
 function updateResults(usersAnswersInfo) {
-  let resultsBlock = document.querySelector(".user-results");
+  const resultsBlock = document.querySelector(".user-results");
   if (!resultsBlock) {
     return alert("Помилка! Блок результатів не знайдено");
   }
   resultsBlock.innerHTML = "";
-  let { student, group, subgroup, subject, variant, date, mark } = getFilrationParams();
+  const { student, group, subgroup, subject, variant, date, mark } = getFilrationParams();
+  const passDate = date ? new Date(`${date}T00:00:00`).getTime() : null;
 
   impCreateAnswers.createUserBlockAdm(
     resultsBlock,
@@ -713,55 +666,40 @@ function updateResults(usersAnswersInfo) {
     subgroup,
     subject,
     variant,
-    date,
+    passDate,
     mark,
   );
 
-
+  applySorting(currentSort.key, currentSort.direction);
 }
 
 // Функція оновлення варіантів тестів
-// function updateVariants() {
-//   let a = document.querySelectorAll(".aTagToDocument");
-//   // Отримати унікальний innerText з усіх елементів
-//   let unique = [...new Set(Array.from(a, item => item.innerText))];
-//   //Додати опцію Всі варіанти зі значенням null
-//   unique.unshift("Всі варіанти");
-//   let selectVariant = document.querySelector(".selectVariant");
-//   if (!selectVariant) return;
-//   selectVariant.innerHTML = "";
-//   unique.forEach((item) => {
-//     let option = document.createElement("option");
-//     option.setAttribute("value", item);
-//     option.innerHTML = item;
-//     selectVariant.appendChild(option);
-//   });
-// }
-function updateVariants() {
-  const aTags = document.querySelectorAll(".aTagToDocument");
-  
-  // Отримати унікальні значення без пробілів та порожніх значень
-  const unique = Array.from(aTags)
-    .map(a => a.textContent.trim()) // очищення
-    .filter(text => text !== "") // видалити порожні
-    .filter((value, index, self) => self.indexOf(value) === index) // унікальні
-
-    // Якщо потрібно числове сортування
-    .sort((a, b) => parseInt(a) - parseInt(b));
-
-  // Додати "Всі варіанти" на початок
-  unique.unshift("Всі варіанти");
-
+function updateVariants(usersAnswersInfo) {
+  const selectSubject = document.querySelector(".selectSubject");
   const selectVariant = document.querySelector(".selectVariant");
-  if (!selectVariant) return;
+  if (!selectSubject || !selectVariant) return;
 
-  selectVariant.innerHTML = ""; // очистити варіанти
-  unique.forEach(value => {
+  const preferredValue = selectVariant.dataset.pendingValue || selectVariant.value;
+  const selectedSubject = selectSubject.value;
+  const testNames = new Map((testsInfo || []).map((test) => [String(test.testId), test.name]));
+  const variants = [...new Set(
+    usersAnswersInfo
+      .filter((result) => selectedSubject === "null" || String(result.subject) === selectedSubject)
+      .map((result) => testNames.get(String(result.testId))?.trim().split(/\s+/)[2] || "")
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }));
+
+  selectVariant.innerHTML = '<option value="null">Всі варіанти</option>';
+  variants.forEach((variant) => {
     const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
+    option.value = variant;
+    option.textContent = variant;
     selectVariant.appendChild(option);
   });
+
+  selectVariant.value = variants.includes(preferredValue) ? preferredValue : "null";
+  selectVariant.disabled = variants.length === 0;
+  delete selectVariant.dataset.pendingValue;
 }
 
 

@@ -4,6 +4,44 @@ import * as impSubject200 from "../convert200.js";
 import * as impHttp from "../http/api-router.js";
 import * as importConfig from "../dev/config.js";
 
+function getResultScores(testResult) {
+  const subjectId = testResult.subject;
+  const subjectName = impSubject200.subjects200[subjectId];
+  const nmt = impSubject200[subjectName]?.[testResult.testScore];
+  let nmt200 = nmt || "Не склав";
+  let nmt12 = null;
+
+  for (const key in impSubject200.mark12) {
+    if (nmt200 === "Не склав") {
+      nmt12 = 3;
+      break;
+    }
+    if (nmt200 < key) {
+      nmt12 = impSubject200.mark12[key] - 1;
+      break;
+    }
+  }
+
+  if (nmt12 === null) {
+    nmt12 = 1;
+  }
+
+  if (Number(subjectId) === 8) {
+    nmt12 = Math.round(testResult.testScore / testResult.generalAnswers * 10);
+    nmt200 = "";
+  }
+
+  return { nmt200, nmt12 };
+}
+
+function parseAnswerDate(value) {
+  const stringValue = String(value ?? "").trim();
+  const numericValue = Number(stringValue);
+  return stringValue && Number.isFinite(numericValue)
+    ? new Date(numericValue)
+    : new Date(stringValue);
+}
+
 export function createUserBlockAdm(
   block,
   testInfo,
@@ -16,25 +54,28 @@ export function createUserBlockAdm(
   passDate = null,
   mark = null,
 ) {
-  let userInfo = userResultsArray;
-
-  userInfo = userResultsArray.filter((item) => {
+  const testsById = new Map((testInfo || []).map((test) => [String(test.testId), test]));
+  let userInfo = userResultsArray.filter((item) => {
+    const testName = testsById.get(String(item.testId))?.name || "";
+    const itemVariant = testName.trim().split(/\s+/)[2] || "";
+    const itemMark = mark == null ? null : getResultScores(item).nmt12;
     return (
-      (userId == null || item.userid == userId) &&
-      (group == null || item.group == group) &&
-      (subgroup == null || item.subgroup == subgroup) &&
-      (subject == null || item.subject == subject) &&
-      (variant == null || item.variant === variant) &&
-      (mark == null || item.mark == mark)
+      (userId == null || String(item.userid) === String(userId)) &&
+      (group == null || String(item.group ?? "").trim() === String(group).trim()) &&
+      (subgroup == null || String(item.subgroup ?? "").trim() === String(subgroup).trim()) &&
+      (subject == null || String(item.subject) === String(subject)) &&
+      (variant == null || itemVariant === String(variant)) &&
+      (mark == null || String(itemMark) === String(mark))
     );
   });
 
-  if (passDate) {
+  if (passDate != null) {
     userInfo = userInfo.filter((item) => {
-      return (
-        new Date(item.passDate).setHours(0, 0, 0, 0) ==
-        new Date(passDate).setHours(0, 0, 0, 0)
-      );
+      const itemDate = parseAnswerDate(item.passDate);
+      const selectedDate = parseAnswerDate(passDate);
+      return itemDate.getFullYear() === selectedDate.getFullYear() &&
+        itemDate.getMonth() === selectedDate.getMonth() &&
+        itemDate.getDate() === selectedDate.getDate();
     });
   }
 
@@ -103,43 +144,7 @@ export function createSubjectResultBlock(
     answersObj = JSON.parse(answersObj);
   }
 
-  let subjectName = impSubject200.subjects200[subjectId];
-  //Переведення в 200
-  let nmt = impSubject200[subjectName][score];
-  //console.log("nmt значення:", nmt);
-  let nmt200;
-  if (nmt) {
-    nmt200 = nmt;
-  } else {
-    nmt200 = "Не склав";
-  }
-
-  //Переведення в 12
-  let nmt12 = null;
-
-  for (const key in impSubject200.mark12) {
-    if (nmt200 == "Не склав") {
-      nmt12 = 3;
-    } else if (nmt200 < key) {
-      nmt12 = impSubject200.mark12[key] - 1;
-      //console.log("nmt12 значення:", nmt12);
-      break;
-    }
-  }
-
-  if (nmt12 !== null) {
-    //console.log("Відповідне значення:", nmt12);
-  } else {
-    nmt12 = 1;
-    //console.log("Значення не знайдено.");
-  }
-
-  //Для інформатики
-  if (subjectId == 8){   
-    nmt12 = testResult.testScore / testResult.generalAnswers * 10;
-    nmt12 = Math.round(nmt12 );
-    nmt200 = "";    
-  }
+  const { nmt200, nmt12 } = getResultScores(testResult);
 
   //console.log(testResult)
   let subjectElement = document.createElement("div");
@@ -152,12 +157,15 @@ export function createSubjectResultBlock(
   const userLink = isAdmin && testResult.userid
     ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(testResult.userid)}">${userName}</a>`
     : userName;
-  const test = testInfo.find((obj) => obj.testId === testResult.testId);
-  const displayedVariant = test.name.split(" ")[2];
+  const test = testInfo.find((obj) => String(obj.testId) === String(testResult.testId));
+  const displayedVariant = test?.name?.trim().split(/\s+/)[2] || "";
   subjectElement.dataset.subject = String(subjectId);
   subjectElement.dataset.variant = String(displayedVariant ?? "");
   subjectElement.dataset.mark = String(nmt12 ?? "");
   subjectElement.dataset.passDate = String(testResult.passDate ?? "");
+  subjectElement.dataset.userId = String(testResult.userid ?? "");
+  subjectElement.dataset.group = String(testResult.group ?? "").trim();
+  subjectElement.dataset.subgroup = String(testResult.subgroup ?? "").trim();
   subjectElement.innerHTML = `
     <div class="result-item__info">
     ${isAdmin ? "<input type='checkbox' class='delete-check-box test-check-box'>" : ""}

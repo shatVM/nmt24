@@ -892,3 +892,120 @@ input {
   background-color: #28a745; /* Зелений колір для активного стану */
   color: #fff; /* Білий текст для контрасту */
 }
+
+.admin-page .page__header.admin-page__filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin: 20px 0 24px;
+  border: 1px solid #e6ebe7;
+  border-radius: 15px;
+  background-color: #fafafa;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.admin-page__filter-panel h2,
+.admin-page__filter-panel h3 {
+  margin: 0;
+  color: #2d3436;
+}
+
+.admin-page__filter-panel h2 {
+  font-size: 22px;
+}
+
+.admin-page__filter-section-title {
+  padding-top: 4px;
+  font-size: 16px;
+}
+
+.admin-page .page__header .selectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  justify-content: initial;
+}
+
+.admin-page .page__header .selector {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: auto;
+  min-width: 0;
+}
+
+.admin-page .page__header .selector label {
+  color: #495057;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-page .page__header .selector select,
+.admin-page .page__header .selector input[type="date"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #343a40;
+  font-size: 15px;
+}
+
+.admin-page .page__header .sort-buttons,
+.admin-page .page__header .export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.admin-page .page__header button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button) {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 145px;
+  max-width: 100%;
+  height: 32px;
+  min-height: 32px;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.admin-page .page__header .sort-buttons button {
+  border-color: #ced4da;
+  background-color: #e9ecef;
+  color: #343a40;
+}
+
+.admin-page .page__header .sort-buttons button:hover {
+  background-color: #dfe3e6;
+}
+
+.admin-page .page__header .reset-filters {
+  align-self: flex-start;
+  border-color: #adb5bd;
+  background-color: #e9ecef;
+  color: #212529;
+}
+
+@media (max-width: 520px) {
+  .admin-page .page__header.admin-page__filter-panel {
+    padding: 14px;
+  }
+
+  .admin-page .page__header .selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-page .page__header button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button) {
+    flex: 1 1 100%;
+  }
+}
