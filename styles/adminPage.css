@@ -582,6 +582,13 @@ input {
   gap: 10px;
 }
 
+.admin-page__users-user .result-item__name {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
 
 .admin-page__users-test {
   display: flex;
@@ -623,8 +630,10 @@ input {
   display: flex;
   flex-direction: row;
   flex: 1 1 220px;
+  width: auto;
   min-width: 0;
   gap: 5px;
+  flex-wrap: wrap;
   align-items: center;
   overflow-wrap: anywhere;
 }

@@ -7,17 +7,33 @@ adminLogin();
 initStaticEventListeners();
 
 /**
- * Форматує час у хвилини та секунди.
+ * Форматує тривалість тестування у години та хвилини.
  * @param {number} startTime - Початковий час у мілісекундах.
- * @returns {string} - Відформатований час у форматі "ХХ:ХХ".
+ * @returns {string} - Відформатований час у форматі "ГГ:ХВ".
  */
 function formatTime(startTime) {
     if (!startTime) return "";
     const ms = Date.now() - startTime;
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+    const totalMinutes = Math.floor(ms / 60000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+}
+
+function formatStartDate(startTime) {
+    const date = new Date(startTime);
+    if (Number.isNaN(date.getTime())) return "—";
+
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    return `${day}.${month}.${date.getFullYear()}`;
+}
+
+function createUserTestTimeHTML(startTime) {
+    return `
+      <span title="Дата початку тесту">📅 ${formatStartDate(startTime)}</span>
+      <span title="Тривалість тесту">⏱ ${formatTime(startTime)}</span>
+    `;
 }
 
 /**
@@ -134,7 +150,7 @@ async function appendData() {
             if (existingUserBlock) {
                 // Оновлюємо існуючий блок, щоб не втрачати стан (наприклад, чи згорнутий він)
                 const timeElement = existingUserBlock.querySelector('.admin-page__user-test-time');
-                if (timeElement) timeElement.innerHTML = `🚀 ${new Date(user.testStartTime).toLocaleString()} 🕗 ${formatTime(user.testStartTime)}`;
+                if (timeElement) timeElement.innerHTML = createUserTestTimeHTML(user.testStartTime);
                 
                 const summaryContainer = existingUserBlock.querySelector('.user-progress-summary');
                 if (summaryContainer) summaryContainer.innerHTML = createProgressSummaryItemsHTML(user.tests, correctAnswersMap);
@@ -157,6 +173,7 @@ async function appendData() {
         console.error("Помилка при оновленні даних:", error);
     } finally {
         updateH2Count();
+        updateSelectAllButtonState();
     }
 }
 
@@ -229,10 +246,10 @@ function createUserBlockHTML(user, correctAnswersMap) {
       <div class="admin-page__users-info">
         <div class="result-item__name_block profile-details__identity">
           <input type='checkbox' class='delete-check-box test-check-box'>
-          <h2 class="profile-info-title profile-info__name">${userLink}</h2>
+          <h2 class="result-item__name profile-info__name">${userLink}</h2>
         </div>
         <div class="user-progress-summary">${progressSummaryHTML}</div>
-        <div class="admin-page__user-test-time admin-page__status">🚀 ${new Date(user.testStartTime).toLocaleString()} 🕗 ${formatTime(user.testStartTime)}</div>
+        <div class="admin-page__user-test-time test-summary">${createUserTestTimeHTML(user.testStartTime)}</div>
         <div class="admin-page__user-actions">
           
           <button class="admin-page__delete result-item__name_btn_remove icon-action-button" type="button" aria-label="Видалити користувача" title="Видалити користувача" data-user-name="${user.name}"><img src="img/trash.svg" alt=""></button>
@@ -341,6 +358,22 @@ function initStaticEventListeners() {
         }
     });
 
+    const selectAllButton = document.querySelector(".selectAll");
+    selectAllButton.addEventListener("click", () => {
+        const checkboxes = [...usersContainer.querySelectorAll(".delete-check-box.test-check-box")];
+        const shouldSelectAll = checkboxes.some(checkbox => !checkbox.checked);
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = shouldSelectAll;
+        });
+        updateSelectAllButtonState();
+    });
+
+    usersContainer.addEventListener("change", (event) => {
+        if (event.target.matches(".delete-check-box.test-check-box")) {
+            updateSelectAllButtonState();
+        }
+    });
+
     const refreshButton = document.querySelector(".admin-page__refresh-button");
     refreshButton.addEventListener("click", () => adminPage());
 
@@ -418,6 +451,17 @@ function initTimer() {
 function updateH2Count() {
     const h2Count = document.querySelectorAll(".admin-page__users-user").length;
     document.querySelector(".admin-page__count-button").textContent = "Тестуються: " + h2Count;
+}
+
+function updateSelectAllButtonState() {
+    const selectAllButton = document.querySelector(".selectAll");
+    if (!selectAllButton) return;
+
+    const checkboxes = [...document.querySelectorAll(".admin-page__users-user .delete-check-box.test-check-box")];
+    const allChecked = checkboxes.length > 0 && checkboxes.every(checkbox => checkbox.checked);
+    selectAllButton.textContent = allChecked ? "Зняти вибір" : "✅ Обрати всі";
+    selectAllButton.disabled = checkboxes.length === 0;
+    selectAllButton.setAttribute("aria-pressed", String(allChecked));
 }
 
 /**
