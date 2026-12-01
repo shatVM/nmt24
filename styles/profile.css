@@ -236,6 +236,15 @@
   overflow-wrap: anywhere;
 }
 
+.profile-results-empty {
+  padding: 14px;
+  border: 1px dashed #cbd5ce;
+  border-radius: 10px;
+  background-color: #f8fbf8;
+  color: #536158;
+  text-align: center;
+}
+
 .profile-info-text::before {
   grid-column: 1;
   grid-row: 1 / span 2;

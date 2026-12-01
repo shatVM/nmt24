@@ -122,7 +122,10 @@ export async function openProfilePage(profileInfo) {
     });
     testsIds = [...new Set(testsIds)];
     console.log(testsIds);
-    document.getElementsByClassName("profile-info__passedTestsNumber")[0].innerText = `${userTestsInfo.length}`;
+    const passedTestsNumber = document.querySelector(".profile-info__passedTestsNumber");
+    if (passedTestsNumber) {
+      passedTestsNumber.innerText = `${userTestsInfo.length}`;
+    }
     //console.log(document.getElementsByClassName("profile-info__passedTestsNumber")[0]);
     //let passedTestsNumber = ocument.getElementbyClassName(".profile-info__passedTestsNumber")
 
@@ -131,47 +134,175 @@ export async function openProfilePage(profileInfo) {
       return alert("Неможливо отримати тест");
     }
     testsInfo = allTestsResponse.data;
+    setupProfileResultFilters(
+      userTestsInfo,
+      testsInfo,
+      resultsBlock,
+      profileInfo.roles.includes("ADMIN"),
+      progressContainer
+    );
+  }
+}
 
-    if (profileInfo.roles.includes("ADMIN")) {
-      impCreateAnswers.createUserBlockAdm(
-        resultsBlock,
-        testsInfo,
-        userTestsInfo
-      );
-    } else {
-      impCreateAnswers.createUserBlock(resultsBlock, testsInfo, userTestsInfo);
+function setupProfileResultFilters(
+  userResults,
+  tests,
+  resultsBlock,
+  isAdmin,
+  progressContainer
+) {
+  const subjectSelect = document.querySelector(".selectSubject");
+  const variantSelect = document.querySelector(".selectVariant");
+  const dateInput = document.querySelector(".selectDate");
+  const markSelect = document.querySelector(".selectMark");
+
+  function getUniqueValues(items, property) {
+    return [...new Set(
+      items
+        .map((item) => item[property])
+        .filter((value) => value !== null && value !== undefined && String(value).trim() !== "")
+        .map(String)
+    )].sort((left, right) => {
+      const leftNumber = Number(left);
+      const rightNumber = Number(right);
+      return Number.isFinite(leftNumber) && Number.isFinite(rightNumber)
+        ? leftNumber - rightNumber
+        : left.localeCompare(right, "uk", { numeric: true });
+    });
+  }
+
+  function setOptions(select, defaultLabel, values, getLabel = (value) => value) {
+    if (!select) {
+      return;
+    }
+
+    select.innerHTML = "";
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "null";
+    defaultOption.textContent = defaultLabel;
+    select.appendChild(defaultOption);
+
+    values.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = getLabel(value);
+      select.appendChild(option);
+    });
+  }
+
+  setOptions(
+    subjectSelect,
+    "Всі предмети",
+    getUniqueValues(userResults, "subject"),
+    (subject) => impCreateAnswers.setSubjectNameBySubject(Number(subject)) || subject
+  );
+  setOptions(markSelect, "Всі оцінки", getUniqueValues(userResults, "mark"));
+
+  function updateVariants() {
+    const selectedSubject = subjectSelect?.value;
+    const subjectResults = selectedSubject && selectedSubject !== "null"
+      ? userResults.filter((result) => String(result.subject) === selectedSubject)
+      : userResults;
+    const currentVariant = variantSelect?.value;
+    const variants = getUniqueValues(subjectResults, "variant");
+
+    setOptions(variantSelect, "Всі варіанти", variants);
+    if (currentVariant && variants.includes(currentVariant)) {
+      variantSelect.value = currentVariant;
     }
   }
 
-  // Тут буде логіка для прогрес барів
-  if (progressContainer) {
-      const resultItems = document.querySelectorAll('.user-results .result-item');
-      let testsProgress = [];
+  function renderResults() {
+    const selectedSubject = subjectSelect?.value;
+    const selectedVariant = variantSelect?.value;
+    const selectedMark = markSelect?.value;
+    const selectedDate = dateInput?.value;
+    const [year, month, day] = selectedDate
+      ? selectedDate.split("-").map(Number)
+      : [];
 
-      resultItems.forEach(item => {
-          const titleElement = item.querySelector('.result-item__title');
-          const scoreElement = item.querySelector('.result-item__score');
-          
-          if (titleElement && scoreElement) {
-              const testTitle = titleElement.innerText.trim();
-              const userScoreEl = scoreElement.querySelector('.user-score b');
-              const generalScoreEl = scoreElement.querySelector('.general-score b');
-
-              if (userScoreEl && generalScoreEl) {
-                const userScore = userScoreEl.innerText;
-                const generalScore = generalScoreEl.innerText;
-                
-                testsProgress.push({
-                    test: testTitle,
-                    correct: parseInt(userScore),
-                    total: parseInt(generalScore)
-                });
-              }
+    const filteredResults = userResults
+      .filter((result) => {
+        if (selectedSubject && selectedSubject !== "null" && String(result.subject) !== selectedSubject) {
+          return false;
+        }
+        if (selectedVariant && selectedVariant !== "null" && String(result.variant) !== selectedVariant) {
+          return false;
+        }
+        if (selectedMark && selectedMark !== "null" && String(result.mark) !== selectedMark) {
+          return false;
+        }
+        if (selectedDate) {
+          const resultDate = new Date(result.passDate);
+          if (
+            Number.isNaN(resultDate.getTime()) ||
+            resultDate.getFullYear() !== year ||
+            resultDate.getMonth() !== month - 1 ||
+            resultDate.getDate() !== day
+          ) {
+            return false;
           }
-      });
+        }
+        return true;
+      })
+      .sort((left, right) => new Date(right.passDate) - new Date(left.passDate));
 
-      progressContainer.innerHTML = createProgressBars(testsProgress);
+    resultsBlock.innerHTML = "";
+    if (filteredResults.length > 0) {
+      if (isAdmin) {
+        impCreateAnswers.createUserBlockAdm(resultsBlock, tests, filteredResults);
+      } else {
+        impCreateAnswers.createUserBlock(resultsBlock, tests, filteredResults);
+      }
+    } else {
+      const emptyState = document.createElement("p");
+      emptyState.className = "profile-results-empty";
+      emptyState.textContent = "За вибраними фільтрами результатів немає.";
+      resultsBlock.appendChild(emptyState);
+    }
+
+    updateProfileProgress(resultsBlock, progressContainer);
   }
+
+  updateVariants();
+  subjectSelect?.addEventListener("change", function() {
+    if (variantSelect) {
+      variantSelect.value = "null";
+    }
+    updateVariants();
+    renderResults();
+  });
+  variantSelect?.addEventListener("change", renderResults);
+  dateInput?.addEventListener("change", renderResults);
+  markSelect?.addEventListener("change", renderResults);
+  renderResults();
+}
+
+function updateProfileProgress(resultsBlock, progressContainer) {
+  if (!progressContainer) {
+    return;
+  }
+
+  const testsProgress = Array.from(resultsBlock.querySelectorAll(".result-item"))
+    .map((item) => {
+      const titleElement = item.querySelector(".result-item__title");
+      const scoreElement = item.querySelector(".result-item__score");
+      const correct = parseInt(scoreElement?.querySelector(".user-score b")?.innerText, 10);
+      const total = parseInt(scoreElement?.querySelector(".general-score b")?.innerText, 10);
+
+      if (!titleElement || !Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) {
+        return null;
+      }
+
+      return {
+        test: titleElement.innerText.trim(),
+        correct,
+        total
+      };
+    })
+    .filter(Boolean);
+
+  progressContainer.innerHTML = createProgressBars(testsProgress);
 }
 
 function createProgressBars(testsProgress) {
