@@ -104,6 +104,18 @@
   transform: translateY(-2px);
 }
 
+.user-results__item.result-item:hover,
+.user-results__item.result-item:focus-within {
+  position: relative;
+  z-index: 1;
+  background-color: #f5f5f5;
+  transform: scale(1.01);
+}
+
+.user-results__item.result-item:active {
+  transform: scale(0.995);
+}
+
 .result-item:active {
   transform: translateY(0) scale(0.995);
 }
@@ -115,7 +127,10 @@
 
   .result-item:hover,
   .result-item:focus-within,
-  .result-item:active {
+  .result-item:active,
+  .user-results__item.result-item:hover,
+  .user-results__item.result-item:focus-within,
+  .user-results__item.result-item:active {
     transform: none;
   }
 }
