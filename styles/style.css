@@ -468,9 +468,9 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   }
 }
 .result-item .result-item__score:hover {
-  background-color: #bbdd95;
-  box-shadow: 0 3px 8px rgba(40, 100, 50, 0.18);
-  transform: translateY(-1px);
+  background-color: #f2f3f5;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  transform: scale(1.02);
 }
 
 .result-item .result-item__score:active {
