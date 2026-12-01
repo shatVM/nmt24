@@ -31,39 +31,37 @@ export async function openProfilePage(profileInfo) {
   }
   console.log(profileInfo);
   let imgString = "";
-  if (profileInfo.profilePictureURL != "") {
+  if (profileInfo.profilePictureURL) {
     imgString = `<img src="${profileInfo.profilePictureURL}" class="profilepicture" alt="picture" width="50px" height="50px">`;
   }
   profileBody.innerHTML = `
-  <div class="profile-header">   
-      <div class="profile-info__image">
+  <div class="profile-content-wrapper">
+    <section class="profile-details">
+      <div class="profile-details__identity">
         ${imgString}
-        <h2 class="profile-info-title profile-info__name">${profileInfo.name}</h2>
-      </div>
-      <div class="profile-info__buttons">
-          <button class="profile-info-button hide-button">Згорнути</button>
-          <button class="profile-info-button logout-button">Вийти з аккаунту</button>          
-      </div>
-  </div>    
-
-  <div class="profile-body-content">
-    <div class="profile-content-wrapper">
-        <div class="profile-details">          
+        <div class="profile-details__content">
+          <h2 class="profile-info-title profile-info__name">${profileInfo.name}</h2>
           <div class="profile-text-details">
-            <p class="profile-info-text profile-info__email"><strong>Email:</strong> ${profileInfo.email}</p>
-            <p class="profile-info-text profile-info__group"><strong>Група:</strong> ${formatClassName(profileInfo.group)}</p>
+            <p class="profile-info-text profile-info__email"><strong>Email:</strong><span>${profileInfo.email}</span></p>
+            <p class="profile-info-text profile-info__group"><strong>Група:</strong><span>${formatClassName(profileInfo.group)}</span></p>
             <p class="profile-info-text profile-info__passedTests"><strong>Пройдено тестів:</strong><span class="profile-info__passedTestsNumber"></span></p>
-            <!--<p class="profile-info-text profile-info__testLimit">Залишилось спроб: ${profileInfo.testLimit}</p> -->              
+          </div>
+          <div class="profile-info__buttons">
+            <button class="profile-info-button logout-button">Вийти з аккаунту</button>
           </div>
         </div>
-        <div class="profile-progress">
-            <h2 class="profile-info-title">Прогрес</h2>
-            <div class="progress-bars-container">
-                <p>Дані про прогрес завантажуються...</p>
-            </div>
-        </div>       
-    </div>
-  </div>                         
+      </div>
+    </section>
+    <section class="profile-progress">
+      <div class="profile-progress__header">
+        <h2 class="profile-info-title">Прогрес</h2>
+        <button class="profile-info-button hide-button" type="button" aria-expanded="true" aria-controls="progress-bars-container">Згорнути</button>
+      </div>
+      <div class="progress-bars-container" id="progress-bars-container">
+        <p>Дані про прогрес завантажуються...</p>
+      </div>
+    </section>
+  </div>
 `;
 
   let logoutButton = document.querySelector(".logout-button");
@@ -74,20 +72,14 @@ export async function openProfilePage(profileInfo) {
     });
   }
 
-  let hideButton = document.querySelector('.hide-button');
-  if(hideButton) {
-    let profileBodyContent = document.querySelector('.profile-body-content');
-    // Set initial state after layout stabilizes
-    updateProfileBodyHeight(profileBodyContent);
-
-    hideButton.addEventListener('click', function() {
-      if (profileBodyContent.style.maxHeight === '0px' || profileBodyContent.style.maxHeight === '') {
-        updateProfileBodyHeight(profileBodyContent);
-        hideButton.textContent = 'Згорнути';
-      } else {
-        profileBodyContent.style.maxHeight = '0px';
-        hideButton.textContent = 'Розгорнути';
-      }
+  let hideButton = document.querySelector(".hide-button");
+  const progressContainer = document.querySelector("#progress-bars-container");
+  if (hideButton && progressContainer) {
+    hideButton.addEventListener("click", function() {
+      const isExpanded = hideButton.getAttribute("aria-expanded") === "true";
+      progressContainer.classList.toggle("is-collapsed", isExpanded);
+      hideButton.setAttribute("aria-expanded", String(!isExpanded));
+      hideButton.textContent = isExpanded ? "Розгорнути" : "Згорнути";
     });
   }
 
@@ -173,20 +165,7 @@ export async function openProfilePage(profileInfo) {
       });
 
       progressContainer.innerHTML = createProgressBars(testsProgress);
-      const profileBodyContent = document.querySelector('.profile-body-content');
-      if (profileBodyContent) {
-        updateProfileBodyHeight(profileBodyContent);
-      }
   }
-}
-
-function updateProfileBodyHeight(profileBodyContent) {
-  if (!profileBodyContent) {
-    return;
-  }
-  requestAnimationFrame(() => {
-    profileBodyContent.style.maxHeight = profileBodyContent.scrollHeight + 'px';
-  });
 }
 
 function createProgressBars(testsProgress) {
