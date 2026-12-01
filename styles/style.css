@@ -444,11 +444,19 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
 }
 
 .result-item .result-item__score {
-  /* margin-top: 5px; */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  min-height: 32px;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
   background-color: #d7e9ca;
   font-size: 14px;
   min-width: 300px;
-  padding: 3px 7px;
+  padding: 0 7px;
   border-radius: 10px;
   cursor: pointer;
 }

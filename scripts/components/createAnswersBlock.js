@@ -171,7 +171,7 @@ export function createSubjectResultBlock(
           Оцінка: <b>${nmt12}</b> 
         </p>
         ${isAdmin ? "<button type='button' class='admin-page__delete icon-action-button' aria-label='Видалити результат' title='Видалити результат'><img src='img/trash.svg' alt=''></button>" : ""}
-        ${isAdmin ? "<button type='button' class='admin-page__hide icon-action-button' aria-label='Приховати результат' title='Приховати результат'><img src='img/visibility.png' alt=''></button>" : ""}
+        ${isAdmin ? "<button type='button' class='admin-page__hide icon-action-button' aria-label='Приховати результат' title='Приховати результат'><img src='img/eye-off.svg' alt=''></button>" : ""}
     </div>  
     <div class="result-item__answers answers-block"></div>
     `;
@@ -229,7 +229,11 @@ export function createSubjectResultBlock(
 
   let infoBlock = subjectElement.querySelector(".result-item__info");
   if (infoBlock) {
-    infoBlock.addEventListener("click", function () {
+    infoBlock.addEventListener("click", function (event) {
+      if (event.target.closest("button, input, a")) {
+        return;
+      }
+
       subjectElement.classList.toggle("active");
 
       let corectAnswersArray = testInfo?.filter(
