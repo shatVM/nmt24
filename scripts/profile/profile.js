@@ -139,7 +139,8 @@ export async function openProfilePage(profileInfo) {
       testsInfo,
       resultsBlock,
       profileInfo.roles.includes("ADMIN"),
-      progressContainer
+      progressContainer,
+      profileInfo.id
     );
   }
 }
@@ -149,19 +150,33 @@ function setupProfileResultFilters(
   tests,
   resultsBlock,
   isAdmin,
-  progressContainer
+  progressContainer,
+  profileId
 ) {
   const subjectSelect = document.querySelector(".selectSubject");
   const variantSelect = document.querySelector(".selectVariant");
   const dateInput = document.querySelector(".selectDate");
   const markSelect = document.querySelector(".selectMark");
+  const clearFiltersButton = document.querySelector(".profile-reset-filters");
+  const storageKey = `profileFilters:${profileId}`;
+
+  if (isAdmin) {
+    impCreateAnswers.createUserBlockAdm(resultsBlock, tests, userResults);
+  } else {
+    impCreateAnswers.createUserBlock(resultsBlock, tests, userResults);
+  }
+
+  const resultItems = Array.from(resultsBlock.querySelectorAll(".result-item"));
+  const emptyState = document.createElement("p");
+  emptyState.className = "profile-results-empty";
+  emptyState.textContent = "За вибраними фільтрами результатів немає.";
+  resultsBlock.appendChild(emptyState);
 
   function getUniqueValues(items, property) {
     return [...new Set(
       items
-        .map((item) => item[property])
-        .filter((value) => value !== null && value !== undefined && String(value).trim() !== "")
-        .map(String)
+        .map((item) => item.dataset[property])
+        .filter((value) => value && value.trim() !== "")
     )].sort((left, right) => {
       const leftNumber = Number(left);
       const rightNumber = Number(right);
@@ -190,26 +205,54 @@ function setupProfileResultFilters(
     });
   }
 
+  function hasOption(select, value) {
+    return select && Array.from(select.options).some((option) => option.value === value);
+  }
+
   setOptions(
     subjectSelect,
     "Всі предмети",
-    getUniqueValues(userResults, "subject"),
+    getUniqueValues(resultItems, "subject"),
     (subject) => impCreateAnswers.setSubjectNameBySubject(Number(subject)) || subject
   );
-  setOptions(markSelect, "Всі оцінки", getUniqueValues(userResults, "mark"));
+  setOptions(markSelect, "Всі оцінки", getUniqueValues(resultItems, "mark"));
 
   function updateVariants() {
     const selectedSubject = subjectSelect?.value;
     const subjectResults = selectedSubject && selectedSubject !== "null"
-      ? userResults.filter((result) => String(result.subject) === selectedSubject)
-      : userResults;
+      ? resultItems.filter((result) => result.dataset.subject === selectedSubject)
+      : resultItems;
     const currentVariant = variantSelect?.value;
     const variants = getUniqueValues(subjectResults, "variant");
 
     setOptions(variantSelect, "Всі варіанти", variants);
-    if (currentVariant && variants.includes(currentVariant)) {
+    if (currentVariant && hasOption(variantSelect, currentVariant)) {
       variantSelect.value = currentVariant;
     }
+  }
+
+  const savedFilters = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  if (hasOption(subjectSelect, savedFilters.subject)) {
+    subjectSelect.value = savedFilters.subject;
+  }
+  updateVariants();
+  if (hasOption(variantSelect, savedFilters.variant)) {
+    variantSelect.value = savedFilters.variant;
+  }
+  if (dateInput && typeof savedFilters.date === "string") {
+    dateInput.value = savedFilters.date;
+  }
+  if (hasOption(markSelect, savedFilters.mark)) {
+    markSelect.value = savedFilters.mark;
+  }
+
+  function saveFilters() {
+    localStorage.setItem(storageKey, JSON.stringify({
+      subject: subjectSelect?.value || "null",
+      variant: variantSelect?.value || "null",
+      date: dateInput?.value || "",
+      mark: markSelect?.value || "null"
+    }));
   }
 
   function renderResults() {
@@ -221,60 +264,70 @@ function setupProfileResultFilters(
       ? selectedDate.split("-").map(Number)
       : [];
 
-    const filteredResults = userResults
-      .filter((result) => {
-        if (selectedSubject && selectedSubject !== "null" && String(result.subject) !== selectedSubject) {
-          return false;
-        }
-        if (selectedVariant && selectedVariant !== "null" && String(result.variant) !== selectedVariant) {
-          return false;
-        }
-        if (selectedMark && selectedMark !== "null" && String(result.mark) !== selectedMark) {
-          return false;
-        }
-        if (selectedDate) {
-          const resultDate = new Date(result.passDate);
-          if (
-            Number.isNaN(resultDate.getTime()) ||
-            resultDate.getFullYear() !== year ||
-            resultDate.getMonth() !== month - 1 ||
-            resultDate.getDate() !== day
-          ) {
-            return false;
-          }
-        }
-        return true;
-      })
-      .sort((left, right) => new Date(right.passDate) - new Date(left.passDate));
+    let visibleResults = 0;
+    resultItems.forEach((item) => {
+      const passDate = item.dataset.passDate;
+      const resultDate = passDate && Number.isFinite(Number(passDate))
+        ? new Date(Number(passDate))
+        : new Date(passDate);
+      const matchesDate = !selectedDate || (
+        !Number.isNaN(resultDate.getTime()) &&
+        resultDate.getFullYear() === year &&
+        resultDate.getMonth() === month - 1 &&
+        resultDate.getDate() === day
+      );
+      const isVisible =
+        (!selectedSubject || selectedSubject === "null" || item.dataset.subject === selectedSubject) &&
+        (!selectedVariant || selectedVariant === "null" || item.dataset.variant === selectedVariant) &&
+        (!selectedMark || selectedMark === "null" || item.dataset.mark === selectedMark) &&
+        matchesDate;
 
-    resultsBlock.innerHTML = "";
-    if (filteredResults.length > 0) {
-      if (isAdmin) {
-        impCreateAnswers.createUserBlockAdm(resultsBlock, tests, filteredResults);
-      } else {
-        impCreateAnswers.createUserBlock(resultsBlock, tests, filteredResults);
+      item.hidden = !isVisible;
+      if (isVisible) {
+        visibleResults += 1;
       }
-    } else {
-      const emptyState = document.createElement("p");
-      emptyState.className = "profile-results-empty";
-      emptyState.textContent = "За вибраними фільтрами результатів немає.";
-      resultsBlock.appendChild(emptyState);
-    }
-
+    });
+    emptyState.hidden = visibleResults > 0;
     updateProfileProgress(resultsBlock, progressContainer);
   }
 
-  updateVariants();
-  subjectSelect?.addEventListener("change", function() {
+  subjectSelect?.addEventListener("change", function () {
     if (variantSelect) {
       variantSelect.value = "null";
     }
     updateVariants();
+    saveFilters();
     renderResults();
   });
-  variantSelect?.addEventListener("change", renderResults);
-  dateInput?.addEventListener("change", renderResults);
-  markSelect?.addEventListener("change", renderResults);
+  variantSelect?.addEventListener("change", function () {
+    saveFilters();
+    renderResults();
+  });
+  dateInput?.addEventListener("change", function () {
+    saveFilters();
+    renderResults();
+  });
+  markSelect?.addEventListener("change", function () {
+    saveFilters();
+    renderResults();
+  });
+  clearFiltersButton?.addEventListener("click", function () {
+    if (subjectSelect) {
+      subjectSelect.value = "null";
+    }
+    if (variantSelect) {
+      variantSelect.value = "null";
+    }
+    if (dateInput) {
+      dateInput.value = "";
+    }
+    if (markSelect) {
+      markSelect.value = "null";
+    }
+    updateVariants();
+    localStorage.removeItem(storageKey);
+    renderResults();
+  });
   renderResults();
 }
 
@@ -284,6 +337,7 @@ function updateProfileProgress(resultsBlock, progressContainer) {
   }
 
   const testsProgress = Array.from(resultsBlock.querySelectorAll(".result-item"))
+    .filter((item) => !item.hidden)
     .map((item) => {
       const titleElement = item.querySelector(".result-item__title");
       const scoreElement = item.querySelector(".result-item__score");

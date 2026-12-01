@@ -152,14 +152,19 @@ export function createSubjectResultBlock(
   const userLink = isAdmin && testResult.userid
     ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(testResult.userid)}">${userName}</a>`
     : userName;
+  const test = testInfo.find((obj) => obj.testId === testResult.testId);
+  const displayedVariant = test.name.split(" ")[2];
+  subjectElement.dataset.subject = String(subjectId);
+  subjectElement.dataset.variant = String(displayedVariant ?? "");
+  subjectElement.dataset.mark = String(nmt12 ?? "");
+  subjectElement.dataset.passDate = String(testResult.passDate ?? "");
   subjectElement.innerHTML = `
     <div class="result-item__info">
     ${isAdmin ? "<input type='checkbox' class='delete-check-box test-check-box'>" : ""}
       <h2 class="result-item__name">${userLink} ${displayClassGroup}</h2>
       <h3 class="result-item__title">${setSubjectNameBySubject(+testResult.subject)}  
     <span class="result-item__test-name"><b><a class="aTagToDocument" target="_blank" href=${isAdmin ? "https://docs.google.com/document/d/" + testResult.testId : "#"
-    }>${testInfo.find((obj) => obj.testId === testResult.testId).name.split(" ")[2]
-    }</a></b></span>    
+    }>${displayedVariant}</a></b></span>
       </h3>      
       <span class="result-item__date">Дата: ${formatMillisecondsToDateTime(testResult.passDate).formattedDateTime
     }</span>

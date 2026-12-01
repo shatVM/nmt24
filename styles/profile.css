@@ -245,6 +245,11 @@
   text-align: center;
 }
 
+.profile-results-empty[hidden],
+.user-results .result-item[hidden] {
+  display: none !important;
+}
+
 .profile-info-text::before {
   grid-column: 1;
   grid-row: 1 / span 2;
