@@ -403,6 +403,16 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   background-color: #dc3545;
 }
 
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish.icon-action-button {
+  border-color: #e66a00;
+  background-color: #fd7e14;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish.icon-action-button:hover {
+  border-color: #c75a00;
+  background-color: #e66a00;
+}
+
 /* answers styles */
 
 .result-item .result-item__name {

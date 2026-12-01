@@ -233,10 +233,10 @@ function createUserBlockHTML(user, correctAnswersMap) {
           <div class="user-progress-summary">${progressSummaryHTML}</div>
         </div>
         <div class="admin-page__user-test-time">🚀 ${new Date(user.testStartTime).toLocaleString()} 🕗 ${formatTime(user.testStartTime)}</div>
-        <div>
+        <div class="admin-page__user-actions">
           
           <button class="admin-page__delete result-item__name_btn_remove icon-action-button" type="button" aria-label="Видалити користувача" title="Видалити користувача" data-user-name="${user.name}"><img src="img/trash.svg" alt=""></button>
-          <button class="admin-page__btn_finish result-item__name_btn_finish" data-user-name="${user.name}">Завершити</button>
+          <button class="admin-page__btn_finish result-item__name_btn_finish icon-action-button" type="button" aria-label="Завершити тестування" title="Завершити тестування" data-user-name="${user.name}"><img src="img/finish.svg" alt=""></button>
         </div>
       </div>
       <div class="admin-page__user-tests-container" style="display: none;">

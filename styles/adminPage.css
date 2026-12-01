@@ -553,6 +553,30 @@ input {
   font-weight: 600;
 }
 
+.admin-page__container > .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-page__container > .controls > button {
+  margin: 0;
+}
+
+.admin-page__container > .controls > .admin-page__status {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.admin-page__user-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
 .reset-filters {
   background-color: #fbd3d3;
 }
