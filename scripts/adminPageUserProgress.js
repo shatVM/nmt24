@@ -225,14 +225,14 @@ function createUserBlockHTML(user, correctAnswersMap) {
         ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(userId)}">${userName}</a>`
         : userName;
     return `
-    <div class="admin-page__users-user" data-user-email="${user.email}">
-      <div class="admin-page__users-info result-item">
-        <div class="result-item__name_block">
+    <div class="admin-page__users-user profile-details" data-user-email="${user.email}">
+      <div class="admin-page__users-info">
+        <div class="result-item__name_block profile-details__identity">
           <input type='checkbox' class='delete-check-box test-check-box'>
-          <h2 class="result-item__name">${userLink}</h2>
-          <div class="user-progress-summary">${progressSummaryHTML}</div>
+          <h2 class="profile-info-title profile-info__name">${userLink}</h2>
         </div>
-        <div class="admin-page__user-test-time">🚀 ${new Date(user.testStartTime).toLocaleString()} 🕗 ${formatTime(user.testStartTime)}</div>
+        <div class="user-progress-summary">${progressSummaryHTML}</div>
+        <div class="admin-page__user-test-time admin-page__status">🚀 ${new Date(user.testStartTime).toLocaleString()} 🕗 ${formatTime(user.testStartTime)}</div>
         <div class="admin-page__user-actions">
           
           <button class="admin-page__delete result-item__name_btn_remove icon-action-button" type="button" aria-label="Видалити користувача" title="Видалити користувача" data-user-name="${user.name}"><img src="img/trash.svg" alt=""></button>

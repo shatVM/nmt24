@@ -398,6 +398,8 @@
 .profile-info__buttons {
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 4px;
   width: 100%;
 }
