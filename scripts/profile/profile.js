@@ -37,25 +37,27 @@ export async function openProfilePage(profileInfo) {
   profileBody.innerHTML = `
   <div class="profile-content-wrapper">
     <section class="profile-details">
-      <div class="profile-details__identity">
-        ${imgString}
-        <div class="profile-details__content">
+      <div class="profile-details__header">
+        <div class="profile-details__identity">
+          ${imgString}
           <h2 class="profile-info-title profile-info__name">${profileInfo.name}</h2>
-          <div class="profile-text-details">
-            <p class="profile-info-text profile-info__email"><strong>Email:</strong><span>${profileInfo.email}</span></p>
-            <p class="profile-info-text profile-info__group"><strong>Група:</strong><span>${formatClassName(profileInfo.group)}</span></p>
-            <p class="profile-info-text profile-info__passedTests"><strong>Пройдено тестів:</strong><span class="profile-info__passedTestsNumber"></span></p>
-          </div>
-          <div class="profile-info__buttons">
-            <button class="profile-info-button logout-button">Вийти з аккаунту</button>
-          </div>
+        </div>
+        <button class="profile-info-button hide-button" type="button" aria-expanded="true" aria-controls="profile-details-body profile-progress">Згорнути</button>
+      </div>
+      <div class="profile-details__body" id="profile-details-body">
+        <div class="profile-text-details">
+          <p class="profile-info-text profile-info__email"><strong>Email:</strong><span>${profileInfo.email}</span></p>
+          <p class="profile-info-text profile-info__group"><strong>Група:</strong><span>${formatClassName(profileInfo.group)}</span></p>
+          <p class="profile-info-text profile-info__passedTests"><strong>Пройдено тестів:</strong><span class="profile-info__passedTestsNumber"></span></p>
+        </div>
+        <div class="profile-info__buttons">
+          <button class="profile-info-button logout-button">Вийти з аккаунту</button>
         </div>
       </div>
     </section>
-    <section class="profile-progress">
+    <section class="profile-progress" id="profile-progress">
       <div class="profile-progress__header">
         <h2 class="profile-info-title">Прогрес</h2>
-        <button class="profile-info-button hide-button" type="button" aria-expanded="true" aria-controls="progress-bars-container">Згорнути</button>
       </div>
       <div class="progress-bars-container" id="progress-bars-container">
         <p>Дані про прогрес завантажуються...</p>
@@ -72,14 +74,19 @@ export async function openProfilePage(profileInfo) {
     });
   }
 
-  let hideButton = document.querySelector(".hide-button");
+  let profilePanel = profileBody.querySelector(".profile-content-wrapper");
+  let hideButton = profileBody.querySelector(".hide-button");
   const progressContainer = document.querySelector("#progress-bars-container");
-  if (hideButton && progressContainer) {
+  const profileDetailsBody = profileBody.querySelector("#profile-details-body");
+  const profileProgress = profileBody.querySelector("#profile-progress");
+  if (hideButton && profilePanel && profileDetailsBody && profileProgress) {
     hideButton.addEventListener("click", function() {
       const isExpanded = hideButton.getAttribute("aria-expanded") === "true";
-      progressContainer.classList.toggle("is-collapsed", isExpanded);
+      profilePanel.classList.toggle("is-collapsed", isExpanded);
       hideButton.setAttribute("aria-expanded", String(!isExpanded));
       hideButton.textContent = isExpanded ? "Розгорнути" : "Згорнути";
+      profileDetailsBody.setAttribute("aria-hidden", String(isExpanded));
+      profileProgress.setAttribute("aria-hidden", String(isExpanded));
     });
   }
 
