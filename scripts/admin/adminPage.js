@@ -833,7 +833,7 @@ const deleteResultsButton = document.getElementsByClassName('deleteResult')[0];
 
 
 // Add event listener to the delete button
-deleteResultsButton.addEventListener('click', function () {
+deleteResultsButton?.addEventListener('click', function () {
 
   const selectedUsers = []
   // Отримання імен всіх обраних користувачів

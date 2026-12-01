@@ -137,7 +137,6 @@ export async function openProfilePage(profileInfo) {
   }
 
   // Тут буде логіка для прогрес барів
-  const progressContainer = document.querySelector('.progress-bars-container');
   if (progressContainer) {
       const resultItems = document.querySelectorAll('.user-results .result-item');
       let testsProgress = [];
