@@ -51,6 +51,26 @@
   font-size: 20px;
   cursor: pointer;
 }
+.tests-menu__section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tests-menu__open-count {
+  display: inline-flex;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #28a745;
+  border-radius: 50%;
+  background-color: #d7e9ca;
+  color: #245b2a;
+  font-size: 16px;
+  font-weight: 700;
+}
 .tests-menu__section .section-dropdown {
   width: 0;
   height: 0;

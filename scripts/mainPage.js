@@ -80,7 +80,18 @@ async function createMainPage() {
     let section = document.createElement("div");
     section.classList.add("tests-menu__section");
     let sectionTitle = document.createElement("h3");
-    sectionTitle.innerHTML = subject;
+    sectionTitle.classList.add("tests-menu__section-title");
+    sectionTitle.textContent = subject;
+    if (sectionBody.length > 0) {
+      let openTestsCount = document.createElement("span");
+      openTestsCount.classList.add("tests-menu__open-count");
+      openTestsCount.textContent = sectionBody.length;
+      openTestsCount.setAttribute(
+        "aria-label",
+        `Відкритих тестів: ${sectionBody.length}`
+      );
+      sectionTitle.appendChild(openTestsCount);
+    }
 
     let sectionBodyBlock = document.createElement("div");
     sectionBodyBlock.classList.add(
