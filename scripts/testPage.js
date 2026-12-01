@@ -12,6 +12,8 @@ import { initWs } from "./websockets/init.js";
 // console.log(ws)
 
 let timerInterval = null;
+let activeTestsInfo = [];
+let testFinishInProgress = false;
 
 const urlParams = new URLSearchParams(window.location.search);
 
@@ -92,6 +94,7 @@ async function startTestWaiter() {
   let testInfoResponse = await impHttp.getTestsById(choosedTests);
   if (testInfoResponse.status == 200) {
     let testsInfo = testInfoResponse.data;
+    activeTestsInfo = testsInfo;
     let selectedTestsDiv = document.querySelector("#selected_tests");
     if (selectedTestsDiv) {
       testsInfo.forEach((testInfo) => {
@@ -118,6 +121,7 @@ async function startTestWaiter() {
     let testInfoResponse = await impHttp.getTestsById(choosedTests);
     if (testInfoResponse.status == 200) {
       let testsInfo = testInfoResponse.data;
+      activeTestsInfo = testsInfo;
       let testLength = 0;
       testsInfo.forEach((testInfo) => {
         let testTime = 10 * 60 * 1000;
@@ -323,28 +327,39 @@ async function openTest(testInfo, answersArr = null) {
   }
 
   let finishTestBtn = document.querySelector(".test-footer__finish");
-  finishTestBtn.removeEventListener("click", stopTest);
-  finishTestBtn.addEventListener("click", stopTest);
+  finishTestBtn.removeEventListener("click", openFinishConfirmation);
+  finishTestBtn.addEventListener("click", openFinishConfirmation);
 }
 
 function complitAnswers() {
   let complitedAnswers = [];
-  choosedTests.forEach((testId) => {
+  for (const testId of choosedTests) {
     let testAnswers = localStorage.getItem(testId);
     if (!testAnswers) {
-      return alert(`відповіді до тесту ${testId} не були збережені`);
+      alert(`Відповіді до тесту ${testId} не були збережені.`);
+      return null;
     }
     let newObject = {
       testId: testId,
       answers: testAnswers,
     };
     complitedAnswers.push(newObject);
-  });
+  }
   return complitedAnswers;
 }
 
 async function stopTest() {
+  if (testFinishInProgress) {
+    return;
+  }
+  testFinishInProgress = true;
+  document.querySelector(".test-finish-confirmation")?.remove();
+
   let answers = complitAnswers();
+  if (!answers) {
+    testFinishInProgress = false;
+    return;
+  }
   let username = window.name;
   let userId = window.userId;
   let email = window.userInfo.email;
@@ -412,6 +427,101 @@ async function stopTest() {
   }
 }
 
+function openFinishConfirmation() {
+  if (
+    testFinishInProgress ||
+    document.querySelector(".test-finish-confirmation")
+  ) {
+    return;
+  }
+
+  if (!activeTestsInfo.length) {
+    alert("Не вдалося отримати інформацію про тести. Оновіть сторінку.");
+    return;
+  }
+
+  const modal = document.createElement("div");
+  modal.className = "test-finish-confirmation";
+  modal.innerHTML = `
+    <div class="test-finish-confirmation__dialog" role="dialog" aria-modal="true" aria-labelledby="test-finish-confirmation-title">
+      <h2 id="test-finish-confirmation-title">Підтвердження завершення тесту</h2>
+      <section class="test-finish-confirmation__section">
+        <h3>Дані учня</h3>
+        <div class="test-finish-confirmation__student"></div>
+      </section>
+      <section class="test-finish-confirmation__section">
+        <h3>Дані тесту</h3>
+        <div class="test-finish-confirmation__tests"></div>
+      </section>
+      <div class="test-finish-confirmation__actions">
+        <button type="button" class="test-finish-confirmation__confirm">Завершити тест</button>
+        <button type="button" class="test-finish-confirmation__cancel">Скасувати</button>
+      </div>
+    </div>
+  `;
+
+  const studentInfo = modal.querySelector(
+    ".test-finish-confirmation__student"
+  );
+  const studentName = window.userInfo?.name || window.name || "Невідомий учень";
+  const studentGroup = formatClassName(window.group) || "Не вказано";
+  appendConfirmationDetail(studentInfo, "ПІБ", studentName);
+  appendConfirmationDetail(studentInfo, "Клас", studentGroup);
+
+  const testsInfo = modal.querySelector(".test-finish-confirmation__tests");
+  for (const testInfo of activeTestsInfo) {
+    const storedAnswers = localStorage.getItem(testInfo.testId);
+    let answers = [];
+    let totalQuestions = 0;
+
+    try {
+      answers = storedAnswers ? JSON.parse(storedAnswers) : [];
+      totalQuestions = JSON.parse(testInfo.questions).length;
+    } catch (error) {
+      alert(
+        `Не вдалося прочитати збережені відповіді до тесту «${testInfo.name}».`
+      );
+      return;
+    }
+
+    if (!Array.isArray(answers)) {
+      alert(
+        `Не вдалося прочитати збережені відповіді до тесту «${testInfo.name}».`
+      );
+      return;
+    }
+
+    const savedCount = answers.filter((answer) => answer?.submitted).length;
+    const testItem = document.createElement("div");
+    testItem.className = "test-finish-confirmation__test";
+    const testName = document.createElement("h4");
+    testName.textContent = testInfo.name;
+    const answerCount = document.createElement("p");
+    answerCount.textContent = `Збережено відповідей: ${savedCount} з ${totalQuestions}`;
+    testItem.append(testName, answerCount);
+    testsInfo.appendChild(testItem);
+  }
+
+  const cancelButton = modal.querySelector(
+    ".test-finish-confirmation__cancel"
+  );
+  cancelButton.addEventListener("click", () => modal.remove());
+  modal
+    .querySelector(".test-finish-confirmation__confirm")
+    .addEventListener("click", stopTest);
+
+  document.body.appendChild(modal);
+  modal.querySelector(".test-finish-confirmation__confirm").focus();
+}
+
+function appendConfirmationDetail(container, label, value) {
+  const detail = document.createElement("p");
+  const labelElement = document.createElement("strong");
+  labelElement.textContent = `${label}: `;
+  detail.append(labelElement, document.createTextNode(String(value)));
+  container.appendChild(detail);
+}
+
 function validateForm() {
   //const pattern =/^*^/ // /^[a-zA-Zа-яА-Я\s]+$/;
   let err = 0;
@@ -447,6 +557,7 @@ async function resumeTest() {
     let testInfoResponse = await impHttp.getTestsById(choosedTests);
     if (testInfoResponse.status == 200) {
       let testsInfo = testInfoResponse.data;
+      activeTestsInfo = testsInfo;
 
       testsInfo.forEach((testInfo) => {
         let answersArr = localStorage.getItem(testInfo.testId);

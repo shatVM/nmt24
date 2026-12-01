@@ -10,12 +10,12 @@ let buttonsHtml = `
 <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
     data-text="signin_with" data-size="large" data-locale="uk" data-logo_alignment="center" data-width="400">
   </div>
-  <div
+  <button type="button"
     onclick="location.href='${discordURI}';"
-    class="discord-button"><img src="img/discord-logo.svg" alt="ds logo"> Вхід через Discord</div>
-    <div
+    class="discord-button"><img src="img/discord-logo.svg" alt=""> Вхід через Discord</button>
+    <button type="button"
     onclick="location.href='${githubURI}';"
-    class="discord-button github"><img src="img/github-logo.svg" alt="ds logo"> Вхід через Github</div>
+    class="discord-button github"><img src="img/github-logo.svg" alt=""> Вхід через Github</button>
   
 <div id="g_id_onload" data-client_id="${importConfig.google_client_id}"
     data-context="signin" data-ux_mode="popup"

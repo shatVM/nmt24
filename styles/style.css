@@ -303,6 +303,69 @@ html {
   background-color: #080808;
 }
 
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button) {
+  box-sizing: border-box;
+  width: 220px;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid #28a745;
+  border-radius: 8px;
+  background-color: #28a745;
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):hover {
+  filter: brightness(0.93);
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):focus-visible {
+  outline: 3px solid rgba(40, 167, 69, 0.35);
+  outline-offset: 2px;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).change-subject-button.default {
+  border-color: #28a745;
+  background-color: #fff;
+  color: #2d3436;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).discord-button {
+  border-color: #5865f2;
+  background-color: #5865f2;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).discord-button.github {
+  border-color: #080808;
+  background-color: #080808;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).test-footer__finish,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__delete,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__finish-test,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-users__delete,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).logout-button,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).buttons__button-no,
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).test-finish-confirmation__cancel {
+  border-color: #dc3545;
+  background-color: #dc3545;
+}
+
 /* answers styles */
 
 .result-item .result-item__name {

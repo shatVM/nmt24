@@ -517,6 +517,18 @@ input {
   color: white;
 }
 
+.admin-page__status {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 8px;
+  background-color: #e9ecef;
+  color: #343a40;
+  font-weight: 600;
+}
+
 .reset-filters {
   background-color: #fbd3d3;
 }
