@@ -94,6 +94,30 @@
   padding: 7px 7px;
   margin-bottom: 5px;
   cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.result-item:hover,
+.result-item:focus-within {
+  background-color: #fcfffc;
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.18);
+  transform: translateY(-2px);
+}
+
+.result-item:active {
+  transform: translateY(0) scale(0.995);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-item {
+    transition: none;
+  }
+
+  .result-item:hover,
+  .result-item:focus-within,
+  .result-item:active {
+    transform: none;
+  }
 }
 
 .result-item__info {

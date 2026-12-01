@@ -43,7 +43,14 @@
   align-items: start;
   gap: 16px;
   width: 100%;
-  transition: grid-template-columns 0.4s ease, gap 0.4s ease;
+  transition: grid-template-columns 0.4s ease, column-gap 0.4s ease,
+    row-gap 0.4s ease;
+}
+
+.profile-panel__controls {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
 }
 
 .profile-details {
@@ -52,6 +59,12 @@
   padding: 16px;
   border-radius: 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.profile-details:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
 }
 
 .profile-progress {
@@ -64,7 +77,11 @@
   border-radius: 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: max-height 0.4s ease, padding 0.4s ease, opacity 0.25s ease,
-    transform 0.4s ease;
+    transform 0.4s ease, box-shadow 0.22s ease;
+}
+
+.profile-progress:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
 .profile-details__identity {
@@ -72,22 +89,10 @@
   min-width: 0;
   align-items: center;
   gap: 12px;
-  grid-column: 1;
-  grid-row: 1;
 }
 
 .profile-details__identity .profile-info__name {
   flex: 1;
-}
-
-.profile-details__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
-.profile-details__header .hide-button {
-  justify-self: end;
 }
 
 .profile-details__body {
@@ -101,12 +106,8 @@
 
 .profile-content-wrapper.is-collapsed {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
-.profile-content-wrapper.is-collapsed .profile-details__header {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  column-gap: 0;
+  row-gap: 12px;
 }
 
 .profile-content-wrapper.is-collapsed .profile-details__body {
@@ -155,7 +156,13 @@
   margin: 0;
   object-fit: cover;
   cursor: pointer;
-  transition: width 0.4s ease, height 0.4s ease, flex-basis 0.4s ease;
+  transition: width 0.4s ease, height 0.4s ease, flex-basis 0.4s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profilepicture:hover {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transform: scale(1.04);
 }
 
 .profile-content-wrapper.is-collapsed .profilepicture {
@@ -208,6 +215,12 @@
   row-gap: 2px;
   min-width: 0;
   overflow-wrap: anywhere;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.profile-info-text:hover {
+  box-shadow: 0 3px 10px rgba(32, 72, 48, 0.12);
+  transform: translateY(-1px);
 }
 
 .profile-info-text strong {
@@ -306,6 +319,12 @@
     border-radius: 10px;
     border: 1px solid #e2e2e2;
     background-color: #fafafa;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.subject-progress:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
 }
 
 .subject-progress-info {
@@ -380,7 +399,22 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   font-size: 16px;
   font-weight: 600;
   border: none;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).profile-info-button {
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-info-button:hover {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.profile-info-button:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .logout-button {
@@ -422,23 +456,6 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
     gap: 10px;
   }
 
-  .profile-content-wrapper.is-collapsed .profile-details__header {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .profile-content-wrapper.is-collapsed .profile-details__identity,
-  .profile-content-wrapper.is-collapsed .profile-details__header .hide-button {
-    grid-column: 1;
-  }
-
-  .profile-content-wrapper.is-collapsed .profile-details__identity {
-    grid-row: 1;
-  }
-
-  .profile-content-wrapper.is-collapsed .profile-details__header .hide-button {
-    grid-row: 2;
-  }
-
   .profilepicture {
     flex-basis: 68px;
     width: 68px;
@@ -448,10 +465,24 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
 
 @media (prefers-reduced-motion: reduce) {
   .profile-content-wrapper,
+  .profile-details,
   .profile-details__body,
   .profile-progress,
   .profilepicture,
-  .profile-info-title.profile-info__name {
+  .profile-info-title.profile-info__name,
+  .profile-info-text,
+  .subject-progress,
+  .profile-info-button {
     transition: none;
+  }
+
+  .profile-details:hover,
+  .profile-progress:hover,
+  .profilepicture:hover,
+  .profile-info-text:hover,
+  .subject-progress:hover,
+  .profile-info-button:hover,
+  .profile-info-button:active {
+    transform: none;
   }
 }

@@ -459,6 +459,7 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   padding: 0 7px;
   border-radius: 10px;
   cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 @media (max-width: 425px) {
   .result-item .result-item__score {
@@ -468,6 +469,23 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
 }
 .result-item .result-item__score:hover {
   background-color: #bbdd95;
+  box-shadow: 0 3px 8px rgba(40, 100, 50, 0.18);
+  transform: translateY(-1px);
+}
+
+.result-item .result-item__score:active {
+  transform: translateY(0) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-item .result-item__score {
+    transition: none;
+  }
+
+  .result-item .result-item__score:hover,
+  .result-item .result-item__score:active {
+    transform: none;
+  }
 }
 
 .result-item .answers-block {

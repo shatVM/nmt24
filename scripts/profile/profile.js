@@ -36,13 +36,13 @@ export async function openProfilePage(profileInfo) {
   }
   profileBody.innerHTML = `
   <div class="profile-content-wrapper">
+    <div class="profile-panel__controls">
+      <button class="profile-info-button hide-button" type="button" aria-expanded="true" aria-controls="profile-details-body profile-progress">Згорнути</button>
+    </div>
     <section class="profile-details">
-      <div class="profile-details__header">
-        <div class="profile-details__identity">
-          ${imgString}
-          <h2 class="profile-info-title profile-info__name">${profileInfo.name}</h2>
-        </div>
-        <button class="profile-info-button hide-button" type="button" aria-expanded="true" aria-controls="profile-details-body profile-progress">Згорнути</button>
+      <div class="profile-details__identity">
+        ${imgString}
+        <h2 class="profile-info-title profile-info__name">${profileInfo.name}</h2>
       </div>
       <div class="profile-details__body" id="profile-details-body">
         <div class="profile-text-details">
