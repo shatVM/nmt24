@@ -221,19 +221,23 @@ function changeTestButton(testsInfo) {
 
   testsInfo.forEach((testInfo, i) => {
     let button = document.createElement("button");
-    button.classList.add(
-      `change-subject-button`,
-      `option-${i}`,
-      `${currentTestId == testInfo.testId ? "active" : "default"}`
-    );
+    button.type = "button";
+    button.classList.add("change-subject-button", `option-${i}`);
+    const isCurrentTest = String(currentTestId) === String(testInfo.testId);
+    button.classList.add(isCurrentTest ? "active" : "default");
+    button.setAttribute("aria-pressed", String(isCurrentTest));
     button.setAttribute("test", testInfo.testId);
-    button.innerHTML = testInfo.name;
+    button.textContent = testInfo.name;
     button.addEventListener("click", async function () {
       let buttons = document.querySelectorAll(".change-subject-button");
       buttons.forEach((button) => {
         button.classList.remove("active");
+        button.classList.add("default");
+        button.setAttribute("aria-pressed", "false");
       });
       button.classList.add("active");
+      button.classList.remove("default");
+      button.setAttribute("aria-pressed", "true");
       localStorage.setItem("currentTest", testInfo.testId);
       let answersArr = localStorage.getItem(testInfo.testId);
       if (!answersArr) {
