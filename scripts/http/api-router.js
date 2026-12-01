@@ -1,5 +1,6 @@
 import * as importConfig from "../dev/config.js";
 import * as impAdminCtrls from "../admin/adminControlls.js";
+import { setConsoleAdminMode } from "../dev/consoleAccess.js";
 
 const API_URL = importConfig.api_url;
 //console.log("API_URL = " + API_URL);
@@ -40,6 +41,7 @@ export async function login(login, password) {
       window.name = userData.user.name;
       window.group = userData.user.group;
       window.userInfo = userData.user;
+      setConsoleAdminMode(userData.user?.roles?.includes("ADMIN") === true);
       window.userId = userData.user.id;
       window.email = userData.user.email;
       if (response?.data?.user?.roles?.includes("ADMIN")) {
@@ -65,10 +67,10 @@ export async function loginWithoutPassword(credential) {
     if (response.status == 200 || response.statusText == "OK") {
       localStorage.setItem("token", response.data.accessToken);
       let userData = response.data;
-      console.log(userData);
       window.name = userData.user.name;
       window.group = userData.user.group;
       window.userInfo = userData.user;
+      setConsoleAdminMode(userData.user?.roles?.includes("ADMIN") === true);
       window.userId = userData.user.id;
       window.email = userData.user.email;
       if (response?.data?.user?.roles?.includes("ADMIN")) {
@@ -105,6 +107,8 @@ export async function isAuth() {
   try {
     let response = await $api.get(`/v1/user/checkAuth`);
     //console.log('isAuth response data', response.data)
+    let userData = response.data;
+    setConsoleAdminMode(userData?.roles?.includes("ADMIN") === true);
     if (response?.data?.roles?.includes("ADMIN")) {
       //impAdminCtrls.createAdminHeader(true);
       impAdminCtrls.createAdminHeader("ADMIN");
@@ -113,7 +117,6 @@ export async function isAuth() {
     } else {
       impAdminCtrls.createAdminHeader(false);
     }
-    let userData = response.data;
     window.name = userData.name;
     window.group = userData.group;
     window.userInfo = userData;

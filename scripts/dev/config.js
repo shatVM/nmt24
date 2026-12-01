@@ -1,3 +1,7 @@
+import { setConsoleAdminMode } from "./consoleAccess.js";
+
+setConsoleAdminMode(false);
+
 let admMode = 0;
 // 1 - автоматично вибирати 2 перших чекбокса
 // 0 - автоматично НЕ вибирати чекбокси
@@ -42,8 +46,6 @@ else{
 }
 
 //status = 2
-
-console.log("status = " + status);
 
 switch (status) {
   // 1 - dev 127.0.0.1
