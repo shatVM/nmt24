@@ -143,6 +143,16 @@
   content: '📧';
 }
 
+.profile-info__email {
+  border-left-color: #3182ce;
+  background-color: #e4efff;
+  color: #26384d;
+}
+
+.profile-info__email::before {
+  color: #2874bd;
+}
+
 .profile-info__educationOrg::before {
   content: '🏫';
 }
@@ -153,6 +163,16 @@
 
 .profile-info__group::before {
   content: '👥';
+}
+
+.profile-info__group {
+  border-left-color: #218838;
+  background-color: #e1f1e5;
+  color: #294331;
+}
+
+.profile-info__group::before {
+  color: #1d7a33;
 }
 
 .profile-info__passedTests::before {
