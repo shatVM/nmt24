@@ -154,9 +154,23 @@ export function createSubjectResultBlock(
     testResult.group,
     testResult.subgroup
   );
+  const nameParts = userName.trim().split(/\s+/).filter(Boolean);
+  const firstNameParts = isAdmin ? nameParts.slice(0, 2).join(" ") : userName;
+  const patronymic = isAdmin ? nameParts.slice(2).join(" ") : "";
+  const adminNameMarkup = `<span class="result-item__name-primary">${firstNameParts}</span>${patronymic
+    ? ` <span class="result-item__patronymic">${patronymic}</span>`
+    : ""}`;
   const userLink = isAdmin && testResult.userid
-    ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(testResult.userid)}">${userName}</a>`
-    : userName;
+    ? `<a class="admin-user-link" href="adminPageUsers.html?userId=${encodeURIComponent(testResult.userid)}">${adminNameMarkup}</a>`
+    : isAdmin ? adminNameMarkup : userName;
+  const userIdentity = isAdmin
+    ? `<div class="result-item__identity">
+        <h2 class="result-item__name" title="${userName}">${userLink}</h2>
+        ${displayClassGroup
+          ? `<span class="result-item__class" title="${displayClassGroup}">${displayClassGroup}</span>`
+          : ""}
+      </div>`
+    : `<h2 class="result-item__name">${userLink} ${displayClassGroup}</h2>`;
   const test = testInfo.find((obj) => String(obj.testId) === String(testResult.testId));
   const displayedVariant = test?.name?.trim().split(/\s+/)[2] || "";
   subjectElement.dataset.subject = String(subjectId);
@@ -169,7 +183,7 @@ export function createSubjectResultBlock(
   subjectElement.innerHTML = `
     <div class="result-item__info">
     ${isAdmin ? "<input type='checkbox' class='delete-check-box test-check-box'>" : ""}
-      <h2 class="result-item__name">${userLink} ${displayClassGroup}</h2>
+      ${userIdentity}
       <h3 class="result-item__title">${setSubjectNameBySubject(+testResult.subject)}  
     <span class="result-item__test-name"><b><a class="aTagToDocument" target="_blank" href=${isAdmin ? "https://docs.google.com/document/d/" + testResult.testId : "#"
     }>${displayedVariant}</a></b></span>

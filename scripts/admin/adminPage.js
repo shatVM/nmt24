@@ -72,12 +72,20 @@ async function getUsersInformation() {
 }
 
 let testsInfo = await getTestsInformation();
+let resultNameResizeObserver;
 
 async function adminPage() {
   const [usersAnswersInfo, usersInfo] = await Promise.all([
     getUsersAnswersInformation(),
     getUsersInformation(),
   ]);
+
+  const resultsContainer = document.querySelector(".user-results");
+  if (resultsContainer && typeof ResizeObserver !== "undefined") {
+    resultNameResizeObserver = new ResizeObserver(updatePatronymicOverflow);
+    resultNameResizeObserver.observe(resultsContainer);
+  }
+  window.addEventListener("resize", updatePatronymicOverflow, { passive: true });
 
   showAllUsers(usersAnswersInfo);
   //console.log("usersAnswersInfo ", usersAnswersInfo);
@@ -342,87 +350,97 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
     saveFilterParams();
   })
 
+  const groupSelect = document.querySelector(".selectGroup");
+  const studentSelect = document.querySelector(".selectStudent");
+  const subgroupSelect = document.querySelector(".selectSubgroup");
+  const normalizeSelection = (value) => {
+    const normalized = String(value ?? "").trim();
+    return normalized && normalized !== "null" ? normalized : null;
+  };
+  const allGroups = [...new Set(
+    [...usersInfo, ...usersAnswersInfo]
+      .map((user) => normalizeSelection(user.group))
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "uk"));
+  const allSubgroups = [...new Set(
+    [...usersInfo, ...usersAnswersInfo]
+      .map((user) => normalizeSelection(user.subgroup))
+      .filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }));
+
+  function populateStudentOptions(groupValue = null, subgroupValue = null, selectedStudentId = null) {
+    if (!studentSelect) return;
+    const selectedGroup = normalizeSelection(groupValue);
+    const selectedSubgroup = normalizeSelection(subgroupValue);
+    const filteredUsers = usersInfo
+      .filter((user) => (
+        (!selectedGroup || normalizeSelection(user.group) === selectedGroup) &&
+        (!selectedSubgroup || normalizeSelection(user.subgroup) === selectedSubgroup)
+      ))
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, "uk"));
+
+    studentSelect.innerHTML = '<option value="null">Всі учні</option>';
+    filteredUsers.forEach((user) => {
+      const option = document.createElement("option");
+      option.value = String(user._id);
+      option.textContent = user.name;
+      studentSelect.appendChild(option);
+    });
+
+    const selectedId = normalizeSelection(selectedStudentId);
+    studentSelect.value = selectedId &&
+      filteredUsers.some((user) => String(user._id) === selectedId)
+      ? selectedId
+      : "null";
+  }
+
+  function populateSubgroupOptions(groupValue = null, selectedSubgroup = null) {
+    if (!subgroupSelect) return;
+    const selectedGroup = normalizeSelection(groupValue);
+    const subgroups = selectedGroup
+      ? [...new Set(
+        [...usersInfo, ...usersAnswersInfo]
+          .filter((user) => normalizeSelection(user.group) === selectedGroup)
+          .map((user) => normalizeSelection(user.subgroup))
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }))
+      : allSubgroups;
+
+    subgroupSelect.innerHTML = '<option value="null">Всі підгрупи</option>';
+    subgroups.forEach((subgroup) => {
+      const option = document.createElement("option");
+      option.value = subgroup;
+      option.textContent = `Підгрупа ${subgroup}`;
+      subgroupSelect.appendChild(option);
+    });
+
+    const selectedValue = normalizeSelection(selectedSubgroup);
+    subgroupSelect.value = selectedValue && subgroups.includes(selectedValue)
+      ? selectedValue
+      : "null";
+  }
+
   //Фільтр по групі
-  let groupSelect = document.querySelector(".selectGroup");
   if (!groupSelect) {
     return;
   }
 
-  let uniqueGroups = new Set(
-    usersAnswersInfo.map((user) => String(user.group || "").trim()).filter(Boolean)
-  );
-  uniqueGroups = Array.from(uniqueGroups).sort((a, b) => a.localeCompare(b, "uk"));
-
-  uniqueGroups.forEach((group) => {
+  allGroups.forEach((group) => {
     let option = document.createElement("option");
-    option.setAttribute("value", group);
+    option.value = group;
     option.textContent = formatClassName(group);
     groupSelect.appendChild(option);
   });
 
+  populateStudentOptions();
+  populateSubgroupOptions();
+
   groupSelect.addEventListener("change", function (e) {
-    let selectedOption = groupSelect.options[groupSelect.selectedIndex];
-    let groupValue = selectedOption.value;
-    if (groupValue == "null" || !groupValue) {
-      groupValue = null;
-    }
-    groupSelect.setAttribute("value", groupValue);
-
-    // Оновлюємо список студентів відповідно до вибраної групи
-    let studentSelect = document.querySelector(".selectStudent");
-    if (studentSelect) {
-      // Очищаємо поточний список
-      studentSelect.innerHTML = '<option value="null">Всі учні</option>';
-
-      // Фільтруємо студентів по вибраній групі та підгрупі
-      let filteredUsers = usersInfo;
-
-      if (groupValue) {
-        filteredUsers = filteredUsers.filter(user => String(user.group) === groupValue);
-      }
-
-      // Сортуємо по імені
-      filteredUsers.sort((a, b) => a.name.localeCompare(b.name));
-
-      // Додаємо відфільтрованих студентів
-      filteredUsers.forEach((user) => {
-        let option = document.createElement("option");
-        option.setAttribute("value", user._id);
-        option.innerHTML = user.name;
-        studentSelect.appendChild(option);
-      });
-
-      // Скидаємо вибраного студента
-      studentSelect.value = "null";
-      studentSelect.setAttribute("value", null);
-    }
-
-    // Оновлюємо список підгруп відповідно до вибраної групи
-    let subgroupSelect = document.querySelector(".selectSubgroup");
-    if (subgroupSelect) {
-      // Очищаємо поточний список
-      subgroupSelect.innerHTML = '<option value="null">Всі підгрупи</option>';
-
-      const groupSubgroups = groupValue
-        ? [...new Set(
-          [...usersInfo, ...usersAnswersInfo]
-            .filter(user => String(user.group) === groupValue)
-            .map(user => String(user.subgroup || "").trim())
-            .filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }))
-        : allSubgroups;
-
-      groupSubgroups.forEach((subgroup) => {
-        let option = document.createElement("option");
-        option.value = subgroup;
-        option.textContent = `Підгрупа ${subgroup}`;
-        subgroupSelect.appendChild(option);
-      });
-
-      // Скидаємо вибрану підгрупу
-      subgroupSelect.value = "null";
-      subgroupSelect.setAttribute("value", null);
-    }
+    const groupValue = normalizeSelection(groupSelect.value);
+    groupSelect.value = groupValue || "null";
+    populateSubgroupOptions(groupValue);
+    populateStudentOptions(groupValue);
 
     // Оновлюємо результати
     updateResults(usersAnswersInfo);
@@ -441,47 +459,22 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
   });
 
   //Вибір студента
-  let studentSelect = document.querySelector(".selectStudent");
   if (!studentSelect) {
     return;
   }
 
-  usersInfo.sort((a, b) => {
-    return a.name.localeCompare(b.name);
-  });
-
-  usersInfo.forEach((user) => {
-    let option = document.createElement("option");
-    option.setAttribute("value", user._id);
-    option.innerHTML = user.name;
-    studentSelect.appendChild(option);
-  });
-
   studentSelect.addEventListener("change", function (e) {
-    let selectedOption = studentSelect.options[studentSelect.selectedIndex];
-    let studentValue = selectedOption.value;
-    if (studentValue == "null") {
-      studentValue = null;
-    }
-    studentSelect.setAttribute("value", studentValue);
+    const studentValue = normalizeSelection(studentSelect.value);
 
     // Якщо вибрано студента, автоматично встановлюємо його групу і підгрупу
     if (studentValue) {
-      const selectedStudent = usersInfo.find(user => String(user._id) === studentValue);
+      const selectedStudent = usersInfo.find((user) => String(user._id) === studentValue);
       if (selectedStudent) {
-        // Встановлюємо групу
-        let groupSelect = document.querySelector(".selectGroup");
-        if (groupSelect) {
-          groupSelect.value = selectedStudent.group;
-          groupSelect.setAttribute("value", selectedStudent.group);
-        }
-
-        // Встановлюємо підгрупу
-        let subgroupSelect = document.querySelector(".selectSubgroup");
-        if (subgroupSelect && selectedStudent.subgroup) {
-          subgroupSelect.value = selectedStudent.subgroup;
-          subgroupSelect.setAttribute("value", selectedStudent.subgroup);
-        }
+        const groupValue = normalizeSelection(selectedStudent.group);
+        const subgroupValue = normalizeSelection(selectedStudent.subgroup);
+        groupSelect.value = groupValue || "null";
+        populateSubgroupOptions(groupValue, subgroupValue);
+        populateStudentOptions(groupValue, subgroupValue, studentValue);
       }
     }
 
@@ -507,64 +500,11 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
   }
 
   // Додаємо вибір підгрупи
-  let subgroupSelect = document.querySelector(".selectSubgroup");
-  const allSubgroups = [...new Set(
-    [...usersInfo, ...usersAnswersInfo]
-      .map((user) => String(user.subgroup || "").trim())
-      .filter(Boolean)
-  )].sort((a, b) => a.localeCompare(b, "uk", { numeric: true }));
-
   if (subgroupSelect) {
-    allSubgroups.forEach((subgroup) => {
-      let option = document.createElement("option");
-      option.setAttribute("value", subgroup);
-      option.innerHTML = `Підгрупа ${subgroup}`;
-      subgroupSelect.appendChild(option);
-    });
-
     subgroupSelect.addEventListener("change", function (e) {
-      let selectedOption = subgroupSelect.options[subgroupSelect.selectedIndex];
-      let subgroupValue = selectedOption.value;
-      if (subgroupValue == "null") {
-        subgroupValue = null;
-      }
-      subgroupSelect.setAttribute("value", subgroupValue);
-
-      // Оновлюємо список студентів при зміні підгрупи
-      let studentSelect = document.querySelector(".selectStudent");
-      if (studentSelect) {
-        // Очищаємо поточний список
-        studentSelect.innerHTML = '<option value="null">Всі учні</option>';
-
-        // Фільтруємо студентів
-        let filteredUsers = usersInfo;
-
-        // Перевіряємо вибрану групу
-        let selectedGroup = document.querySelector(".selectGroup")?.value;
-        if (selectedGroup && selectedGroup !== "null") {
-          filteredUsers = filteredUsers.filter(user => String(user.group) === selectedGroup);
-        }
-
-        // Фільтруємо по підгрупі
-        if (subgroupValue) {
-          filteredUsers = filteredUsers.filter(user => String(user.subgroup) === subgroupValue);
-        }
-
-        // Сортуємо по імені
-        filteredUsers.sort((a, b) => a.name.localeCompare(b.name));
-
-        // Додаємо відфільтрованих студентів
-        filteredUsers.forEach((user) => {
-          let option = document.createElement("option");
-          option.setAttribute("value", user._id);
-          option.innerHTML = user.name;
-          studentSelect.appendChild(option);
-        });
-
-        // Скидаємо вибраного студента
-        studentSelect.value = "null";
-        studentSelect.setAttribute("value", null);
-      }
+      const subgroupValue = normalizeSelection(subgroupSelect.value);
+      const groupValue = normalizeSelection(groupSelect.value);
+      populateStudentOptions(groupValue, subgroupValue);
 
       updateResults(usersAnswersInfo);
       saveFilterParams();
@@ -583,32 +523,8 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
       document.querySelector(".selectMark").value = "null";
       document.querySelector(".selectVariant").value = "null";
 
-      const studentSelect = document.querySelector(".selectStudent");
-      const subgroupSelect = document.querySelector(".selectSubgroup");
-      if (studentSelect) {
-        studentSelect.innerHTML = '<option value="null">Всі учні</option>';
-        usersInfo
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name, "uk"))
-          .forEach((user) => {
-            const option = document.createElement("option");
-            option.value = user._id;
-            option.textContent = user.name;
-            studentSelect.appendChild(option);
-          });
-        studentSelect.value = "null";
-      }
-
-      if (subgroupSelect) {
-        subgroupSelect.innerHTML = '<option value="null">Всі підгрупи</option>';
-        allSubgroups.forEach((subgroup) => {
-          const option = document.createElement("option");
-          option.value = subgroup;
-          option.textContent = `Підгрупа ${subgroup}`;
-          subgroupSelect.appendChild(option);
-        });
-        subgroupSelect.value = "null";
-      }
+      populateStudentOptions();
+      populateSubgroupOptions();
 
       localStorage.removeItem('filterParams');
       updateVariants(usersAnswersInfo);
@@ -627,8 +543,13 @@ async function createSelectButton(usersInfo, usersAnswersInfo) {
 
   // Відновлюємо збережені параметри при завантаженні
   restoreFilterParams();
+  const restoredGroup = normalizeSelection(groupSelect.value);
+  const restoredSubgroup = normalizeSelection(subgroupSelect.value);
+  populateSubgroupOptions(restoredGroup, restoredSubgroup);
+  populateStudentOptions(restoredGroup, restoredSubgroup, studentSelect.value);
   updateVariants(usersAnswersInfo);
   updateResults(usersAnswersInfo);
+  saveFilterParams();
   restoreSortParams();
   // let allTestsResponse = await impHttp.getAllTestsFromDB(testsIds);
   // if (allTestsResponse.status != 200) {
@@ -671,6 +592,20 @@ function updateResults(usersAnswersInfo) {
   );
 
   applySorting(currentSort.key, currentSort.direction);
+  requestAnimationFrame(updatePatronymicOverflow);
+}
+
+function updatePatronymicOverflow() {
+  document.querySelectorAll(".user-results .result-item__patronymic").forEach((element) => {
+    const nameLink = element.parentElement;
+    const primaryName = nameLink?.querySelector(".result-item__name-primary");
+    if (!nameLink || !primaryName) return;
+
+    const gap = Number.parseFloat(window.getComputedStyle(nameLink).columnGap) || 0;
+    const availableWidth = Math.max(0, nameLink.clientWidth - primaryName.scrollWidth - gap);
+    const isOverflowing = element.scrollWidth > availableWidth + 1;
+    element.classList.toggle("is-overflowing", isOverflowing);
+  });
 }
 
 // Функція оновлення варіантів тестів

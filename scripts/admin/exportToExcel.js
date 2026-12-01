@@ -726,13 +726,10 @@ function allToExcell() {
   ];
 
   document.querySelectorAll(".user-results__item").forEach((item) => {
-    const nameClassText =
-      item.querySelector(".result-item__name")?.textContent.trim() || "";
-    const nameMatch = nameClassText.match(/^(.+?)\s+(\S+)\s+(\d+)$/);
-    const name = nameMatch ? nameMatch[1] : "";
-    const group = nameMatch ? nameMatch[2] : "";
-    const subgroup = nameMatch ? nameMatch[3] : "";
-    //console.log(name, group, subgroup);
+    const nameElement = item.querySelector(".result-item__name");
+    const name = nameElement?.dataset.username || nameElement?.textContent.trim() || "";
+    const group = formatClassName(nameElement?.dataset.group || "");
+    const subgroup = nameElement?.dataset.subgroup || "";
 
     const testLinkElement = item.querySelector(".result-item__test-name a");
     const testVariant = testLinkElement
