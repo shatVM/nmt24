@@ -1,5 +1,20 @@
 .main-page {
-  padding: 24px 12px 40px;
+  min-height: calc(100vh - 72px);
+  padding: 16px 12px 24px;
+  background: linear-gradient(120deg, #f5f6f7 0%, #eceff1 50%, #f5f6f7 100%);
+  background-size: 220% 220%;
+  animation: main-page-background-drift 28s ease-in-out infinite;
+}
+
+@keyframes main-page-background-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .main-page__container {
@@ -8,10 +23,11 @@
 
 .main-page__content {
   width: 100%;
+  background-color: rgba(255, 255, 255, 0.45);
 }
 
 .main-page__header {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .main-page__header .profile-info-title {
@@ -20,7 +36,7 @@
 }
 
 .main-page__tests-menu {
-  gap: 12px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   background: transparent;
@@ -29,22 +45,60 @@
 
 .tests-menu__section {
   margin: 0;
-  padding: 14px 16px;
+  padding: 6px 14px;
   background-color: #fff;
+  border-left: 4px solid #3182ce;
+}
+
+.tests-menu__section:nth-child(6n + 2) {
+  border-left-color: #28a745;
+}
+
+.tests-menu__section:nth-child(6n + 3) {
+  border-left-color: #805ad5;
+}
+
+.tests-menu__section:nth-child(6n + 4) {
+  border-left-color: #dd6b20;
+}
+
+.tests-menu__section:nth-child(6n + 5) {
+  border-left-color: #d9485f;
+}
+
+.tests-menu__section:nth-child(6n) {
+  border-left-color: #0f8b8d;
 }
 
 .tests-menu__section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
   margin: 0;
   color: #333;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .tests-menu__open-count {
-  border-color: #cfe5d3;
-  background-color: #edf6ef;
-  color: #28633a;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 22px;
+  height: auto;
+  width: auto;
+  padding: 2px 8px;
+  border: 1px solid #d5e8d2;
+  border-radius: 999px;
+  background-color: #edf6eb;
+  color: #355f37;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .tests-menu__section .section-dropdown {
@@ -207,6 +261,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .main-page {
+    animation: none;
+  }
+
   .tests-menu__section .section-dropdown,
   .tests-menu__section.opened .section-dropdown .section-dropdown__item {
     transition: none;
