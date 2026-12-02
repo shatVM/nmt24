@@ -389,9 +389,13 @@ async function stopTest() {
     let userTestsResponse = await impHttp.getUserAnswers(window.userId);
     if (userTestsResponse.status == 200) {
       let userTestsInfo = userTestsResponse.data;
-      let testsIds = resultsArr.map((item) => {
-        return item.testId;
-      });
+      const completedTestIds = new Set(
+        resultsArr.map((item) => String(item.testId))
+      );
+      const completedUserTests = userTestsInfo.filter((item) =>
+        completedTestIds.has(String(item.testId))
+      );
+      const testsIds = [...completedTestIds];
 
       let allTestsResponse = await impHttp.getAllTestsFromDB(testsIds);
       if (allTestsResponse.status != 200) {
@@ -402,7 +406,7 @@ async function stopTest() {
       impCreateAnswers.createUserBlock(
         testPageResults,
         testsInfo,
-        userTestsInfo
+        completedUserTests
       );
     }
 

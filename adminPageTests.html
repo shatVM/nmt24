@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 
 <head>
   <meta charset="UTF-8" />
@@ -40,11 +40,11 @@
 
       <div class="admin-page__container">
         <div class="admin-page__content">
-          <div class="page__header">
+          <div class="page__header admin-page__filter-panel">
             <h2>Панель керування</h2>
             <div class="selectors">
               <div class="selector">
-                <label for="status">Status:</label>
+                <label for="status">Статус:</label>
                 <select class="" name="status" id="status">
                   <option value="1">1</option>
                   <option value="2">2</option>
@@ -55,7 +55,7 @@
                 </select>
               </div>
               <div class="selector">
-                <label for="countOfStreams">countOfStreams:</label>
+                <label for="countOfStreams">Кількість потоків:</label>
                 <select class="" name="countOfStreams" id="countOfStreams">
                   <option value="0">0</option>
                   <option value="1">1</option>
@@ -64,25 +64,23 @@
 
                 </select>
               </div>
-              <div class="selector">
-                <label for="admMode">admMode:</label>
+              <div class="selector selector--toggle">
+                <label for="admMode">Режим адміністратора</label>
                 <input type="checkbox" name="admMode" id="admMode">
               </div>
-              <div class="selector">
-                <label for="showTestFinishButton">showTestFinishButton:</label>
+              <div class="selector selector--toggle">
+                <label for="showTestFinishButton">Кнопка завершення тесту</label>
                 <input type="checkbox" name="showTestFinishButton" id="showTestFinishButton">
               </div>
 
-
-
-              <div class="selector">
-                <label for="showCorrectAnswersInProfile">showCorrectAnswersInProfile:</label>
+              <div class="selector selector--toggle">
+                <label for="showCorrectAnswersInProfile">Правильні відповіді в профілі</label>
                 <input type="checkbox" name="showCorrectAnswersInProfile" id="showCorrectAnswersInProfile">
               </div>
 
             </div>
           </div>
-          <div class="page__header">
+          <div class="page__header admin-page__filter-panel">
             <h2>Тести</h2>
             <div class="selectors">
               <div class="selector">
@@ -120,7 +118,6 @@
           </div>
           <!-- <h2>Аналітика тестів</h2>
           <div class="test-analytics"></div> -->
-          <h2>Тести</h2>
           <div class="user-results"></div>
         </div>
       </div>
