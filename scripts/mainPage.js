@@ -78,7 +78,7 @@ async function createMainPage() {
     let sectionBody = test.tests;
 
     let section = document.createElement("div");
-    section.classList.add("tests-menu__section");
+    section.classList.add("tests-menu__section", "profile-details");
     let sectionTitle = document.createElement("h3");
     sectionTitle.classList.add("tests-menu__section-title");
     sectionTitle.textContent = subject;

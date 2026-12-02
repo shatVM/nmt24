@@ -124,7 +124,7 @@ async function startTestWaiter() {
       activeTestsInfo = testsInfo;
       let testLength = 0;
       testsInfo.forEach((testInfo) => {
-        let testTime = 10 * 60 * 1000;
+        let testTime = 10;
         if (testInfo?.testTime) {
           testTime = testInfo.testTime;
         }

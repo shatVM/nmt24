@@ -9,28 +9,40 @@ let currentPassingActionInProgress = false;
 adminLogin();
 initStaticEventListeners();
 
-/**
- * Форматує тривалість тестування у години та хвилини.
- * @param {number} startTime - Початковий час у мілісекундах.
- * @returns {string} - Відформатований час у форматі "ГГ:ХВ".
- */
-function formatTime(startTime) {
-    const timestamp = parseStartTime(startTime);
-    if (!Number.isFinite(timestamp)) return "—";
-
-    const ms = Math.max(0, Date.now() - timestamp);
-    const totalMinutes = Math.floor(ms / 60000);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
-}
-
 function parseStartTime(startTime) {
     if (typeof startTime === "number") return startTime;
     if (typeof startTime === "string" && startTime.trim() !== "" && Number.isFinite(Number(startTime))) {
         return Number(startTime);
     }
     return Date.parse(startTime);
+}
+
+function formatRemainingTime(deadline) {
+    if (!Number.isFinite(deadline)) return "—";
+
+    const totalSeconds = Math.ceil(Math.max(0, deadline - Date.now()) / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function getTestDeadline(startTime, tests, testTimeById) {
+    const startedAt = parseStartTime(startTime);
+    if (!Number.isFinite(startedAt) || !Array.isArray(tests) || tests.length === 0) return null;
+
+    let totalDurationMs = 0;
+    for (const test of tests) {
+        const testId = String(test.testId);
+        if (!testTimeById.has(testId)) return null;
+
+        const rawTestTime = testTimeById.get(testId);
+        const testTimeInMinutes = rawTestTime ? Number(rawTestTime) : 10;
+        if (!Number.isFinite(testTimeInMinutes) || testTimeInMinutes < 0) return null;
+        totalDurationMs += testTimeInMinutes * 60 * 1000;
+    }
+
+    return startedAt + totalDurationMs;
 }
 
 function formatStartDate(startTime) {
@@ -51,11 +63,16 @@ function formatStartClock(startTime) {
     return `${hours}:${minutes}`;
 }
 
-function createUserTestTimeHTML(startTime) {
+function createUserTestTimeHTML(startTime, tests, testTimeById) {
+    const deadline = getTestDeadline(startTime, tests, testTimeById);
+    const remainingTimeHTML = deadline === null
+        ? `<span title="Час до завершення">⏱ —</span>`
+        : `<span class="admin-page__time-remaining" data-deadline="${deadline}" title="Час до завершення">⏱ ${formatRemainingTime(deadline)}</span>`;
+
     return `
       <span title="Дата початку тесту">📅 ${formatStartDate(startTime)}</span>
       <span title="Час початку тесту">🕒 ${formatStartClock(startTime)}</span>
-      <span title="Тривалість тесту">⏱ ${formatTime(startTime)}</span>
+      ${remainingTimeHTML}
     `;
 }
 
@@ -149,6 +166,7 @@ async function appendData() {
 
         const testIds = [...new Set(users.flatMap(user => user.tests.map(test => test.testId)))];
         const testsInfo = await getTestsInformation(testIds);
+        const testTimeById = new Map(testsInfo.map(test => [String(test.testId), test.testTime]));
         
         const correctAnswersMap = new Map(testsInfo.map(test => [
             test.testId,
@@ -174,7 +192,7 @@ async function appendData() {
             if (existingUserBlock) {
                 // Оновлюємо існуючий блок, щоб не втрачати стан (наприклад, чи згорнутий він)
                 const timeElement = existingUserBlock.querySelector('.admin-page__user-test-time');
-                if (timeElement) timeElement.innerHTML = createUserTestTimeHTML(user.testStartTime);
+                if (timeElement) timeElement.innerHTML = createUserTestTimeHTML(user.testStartTime, user.tests, testTimeById);
                 
                 const summaryContainer = existingUserBlock.querySelector('.user-progress-summary');
                 if (summaryContainer) summaryContainer.innerHTML = createProgressSummaryItemsHTML(user.tests, correctAnswersMap);
@@ -184,7 +202,7 @@ async function appendData() {
 
             } else {
                 // Додаємо нового користувача
-                const userBlockHTML = createUserBlockHTML(user, correctAnswersMap);
+                const userBlockHTML = createUserBlockHTML(user, correctAnswersMap, testTimeById);
                 usersContainer.insertAdjacentHTML('beforeend', userBlockHTML);
             }
         }
@@ -258,7 +276,7 @@ function createProgressSummaryItemsHTML(tests, correctAnswersMap) {
  * @param {Map} correctAnswersMap - Map з правильними відповідями.
  * @returns {string} - HTML-рядок.
  */
-function createUserBlockHTML(user, correctAnswersMap) {
+function createUserBlockHTML(user, correctAnswersMap, testTimeById) {
     const progressSummaryHTML = createProgressSummaryItemsHTML(user.tests, correctAnswersMap);
     const userId = user.id || user.userId || user._id || "";
     const userName = user.name || "";
@@ -273,7 +291,7 @@ function createUserBlockHTML(user, correctAnswersMap) {
           <h2 class="result-item__name profile-info__name">${userLink}</h2>
         </div>
         <div class="user-progress-summary">${progressSummaryHTML}</div>
-        <div class="admin-page__user-test-time test-summary">${createUserTestTimeHTML(user.testStartTime)}</div>
+        <div class="admin-page__user-test-time test-summary">${createUserTestTimeHTML(user.testStartTime, user.tests, testTimeById)}</div>
         <div class="admin-page__user-actions">
           
           <button class="admin-page__delete result-item__name_btn_remove icon-action-button" type="button" aria-label="Видалити користувача" title="Видалити користувача" data-user-name="${user.name}"><img src="img/trash.svg" alt=""></button>
@@ -583,6 +601,13 @@ function confirmFinishUsers(users) {
     });
 }
 
+function updateRemainingTimers() {
+    document.querySelectorAll(".admin-page__time-remaining").forEach(timerElement => {
+        const deadline = Number(timerElement.dataset.deadline);
+        timerElement.textContent = `⏱ ${formatRemainingTime(deadline)}`;
+    });
+}
+
 /**
  * Ініціалізує таймер на сторінці.
  */
@@ -595,6 +620,7 @@ function initTimer() {
     timerButton.dataset.initialized = "true";
 
     setInterval(() => {
+        updateRemainingTimers();
         timerButton.textContent = timer;
         timer = (timer > 0) ? timer - 1 : 60;
     }, 1000);

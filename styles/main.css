@@ -1,160 +1,214 @@
+.main-page {
+  padding: 24px 12px 40px;
+}
+
+.main-page__container {
+  max-width: 1080px;
+}
+
+.main-page__content {
+  width: 100%;
+}
+
 .main-page__header {
-  padding: 20px;
-  margin-bottom: 10px;
-  margin-top: 10px;
-  background-color: #abb8c3;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  margin-bottom: 16px;
 }
 
-@media (max-width: 426px) {
-  .main-page__header h2 {
-    font-size: 18px;
-  }
-}
-
-.main-page__buttons button {
-  padding: 5px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 20px;
-}
-@media (max-width: 426px) {
-  .main-page__buttons button {
-    font-size: 16px;
-  }
-}
-
-.main-page__start-test {
-  /* background-color: #3aff2c; */
-  color: #fff;
-  background-color: #28a745;
-  border-color: #28a745;
+.main-page__header .profile-info-title {
+  margin: 0;
+  padding: 0;
 }
 
 .main-page__tests-menu {
-  padding: 5px;
-  border-radius: 10px;
-  padding: 10px;
-  background-color: #abb8c3;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .tests-menu__section {
-  background-color: #cedde9;
-  padding: 5px 10px;
-  border-radius: 5px;
-  position: relative;
+  margin: 0;
+  padding: 14px 16px;
+  background-color: #fff;
 }
-.tests-menu__section h3 {
-  font-size: 20px;
-  cursor: pointer;
-}
+
 .tests-menu__section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
 }
+
 .tests-menu__open-count {
-  display: inline-flex;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #28a745;
-  border-radius: 50%;
-  background-color: #d7e9ca;
-  color: #245b2a;
-  font-size: 16px;
-  font-weight: 700;
+  border-color: #cfe5d3;
+  background-color: #edf6ef;
+  color: #28633a;
 }
+
 .tests-menu__section .section-dropdown {
-  width: 0;
-  height: 0;
+  width: 100%;
+  max-height: 0;
+  height: auto;
+  margin: 0;
   overflow: hidden;
   opacity: 0;
   padding: 0;
-  margin: 0;
+  transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease;
 }
+
 .tests-menu__section.opened .section-dropdown {
-  width: auto;
-  height: 100%;
-  overflow: visible;
+  max-height: 2000px;
+  height: auto;
+  padding: 8px 0 0;
   opacity: 1;
-  padding: 5px 10px;
 }
+
 .tests-menu__section.opened .section-dropdown .section-dropdown__item {
-  margin-top: 10px;
-  cursor: pointer;
-  padding-bottom: 5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e9ecef;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tests-menu__section.opened .section-dropdown .section-dropdown__item:hover {
+  background-color: #f3f5f4;
+  transform: scale(1.01);
+}
+
+.section-dropdown__item-nav {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   gap: 10px;
 }
 
-.tests-menu__section.opened
-  .section-dropdown
-  .section-dropdown__item
-  .test-check-box {
-  margin-right: 10px;
-  height: 20px;
+.tests-menu__section.opened .section-dropdown .section-dropdown__item .test-check-box {
+  flex: 0 0 20px;
   width: 20px;
-  cursor: pointer;
-  transition: all 0.15s ease-out 0s;
+  height: 20px;
+  margin: 0;
+  accent-color: #28a745;
 }
-.tests-menu__section.opened
-  .section-dropdown
-  .section-dropdown__item:not(:last-child) {
-  margin-bottom: 5px;
-  border-bottom: 1px solid #00000079;
+
+.section-dropdown__item label {
+  min-width: 0;
+  color: #343a40;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
-.tests-menu__section:not(:last-child) {
-  margin-bottom: 10px;
+
+.section-dropdown__item .short-description {
+  max-width: 100%;
+  margin-left: 30px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #6c757d;
 }
 
 .main-page__login {
   position: fixed;
-  width: 100vw;
-  height: 100vh;
-  background-color: #abb8c3;
+  inset: 0;
   z-index: 10;
-  top: 0;
-  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
+  background-color: rgba(31, 41, 55, 0.45);
+}
+
+.main-page__login-panel {
+  display: flex;
+  width: min(100%, 460px);
   flex-direction: column;
+  gap: 12px;
+  padding: 24px;
 }
 
-.main-page__login p {
-  color: red;
-  margin-bottom: 10px;
-  font-size: 18px;
+.main-page__login-panel .profile-progress__header {
+  margin-bottom: 0;
 }
 
-.main-page__login .form-input {
-  padding: 10px;
+.main-page__login-panel .profile-info-title {
+  font-size: clamp(20px, 4vw, 26px);
+}
+
+.main-page__login-description {
+  color: #5b6570;
+  line-height: 1.5;
+}
+
+.main-page__login-panel .form-input {
+  box-sizing: border-box;
   width: 100%;
-  max-width: 400px;
-  text-align: center;
-  font-size: 20px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d5dbe0;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #343a40;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.main-page__login-panel .form-input:focus {
   outline: none;
-  border-radius: 5px;
-  margin-bottom: 20px;
+  border-color: #75b985;
+  box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.14);
 }
-.main-page__login .main-page__login-submit {
-  padding: 10px;
+
+.main-page__login-submit {
   width: 100%;
-  max-width: 400px;
-  /* background-color: #3aff2c; */
-  font-size: 18px;
-  color: #fff;
-  background-color: #28a745;
-  border-color: #28a745;
-  cursor: pointer;
-  border-radius: 5px;
+}
+
+.main-page__login-panel > p:first-of-type:not(.main-page__login-description) {
+  color: #c62828;
+  line-height: 1.4;
+}
+
+.main-page__login p:first-of-type:not(.main-page__login-description):empty {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .main-page {
+    padding: 14px 10px 28px;
+  }
+
+  .main-page__content {
+    padding: 14px;
+  }
+
+  .main-page__header {
+    align-items: flex-start;
+  }
+
+  .main-page__header .profile-info-title {
+    font-size: 20px;
+  }
+
+  .tests-menu__section {
+    padding: 12px;
+  }
+
+  .main-page__login {
+    padding: 14px;
+  }
+
+  .main-page__login-panel {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tests-menu__section .section-dropdown,
+  .tests-menu__section.opened .section-dropdown .section-dropdown__item {
+    transition: none;
+  }
 }

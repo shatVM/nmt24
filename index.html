@@ -8,6 +8,7 @@
   <title>Головна</title>
   <link rel="stylesheet" href="./styles/style.css" />
   <link rel="stylesheet" href="./styles/header.css" />
+  <link rel="stylesheet" href="./styles/profile.css" />
   <link rel="stylesheet" href="./styles/main.css" />
 
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
@@ -34,33 +35,34 @@
         <button class="main-page__login-submit">Увійти</button>
       </form> -->
 
-      <p>
-
-      </p>
       <form class="main-page__login login-form">
-        <div class="page__header">
-          <h1>Система тестування НМТ LyTest</h1>
-          <h2>система пробного національного мультипредметного тестування на базі веб-технологій</h2>
+        <div class="main-page__login-panel profile-details">
+          <div class="profile-progress__header">
+            <h1 class="profile-info-title">Система тестування НМТ LyTest</h1>
+          </div>
+          <p></p>
+          <p class="main-page__login-description">
+            Система пробного національного мультипредметного тестування на базі веб-технологій
+          </p>
+          <input class="form-input login-form-email main-page-email" type="text" autofocus placeholder="Логін" />
+          <input class="form-input login-form-password main-page-password" type="password" placeholder="Пароль"
+            autocomplete="current-password" />
+          <button class="main-page__login-submit login-form-submit profile-info-button profile-info-button--primary">
+            Увійти
+          </button>
+          <span style="display: none" class="or">або</span>
+          <div style="display: none" id="loginButtons"></div>
         </div>
-        <input class="form-input login-form-email main-page-email" type="text" autofocus placeholder="login" />
-        <input class="form-input login-form-password main-page-password" type="password" autofocus placeholder="пароль"
-          autocomplete="current-password" />
-        <button class="main-page__login-submit login-form-submit">
-          Увійти
-        </button>
-        <span style="display: none" class="or">або</span>
-        <div style="display: none" id="loginButtons"></div>
-
       </form>
       <div class="main-page__container">
-        <div class="main-page__content">
-          <div class="main-page__header">
-            <h2>Варіанти НМТ</h2>
+        <div class="main-page__content profile-details">
+          <div class="main-page__header profile-progress__header">
+            <h2 class="profile-info-title">Варіанти НМТ</h2>
             <div class="main-page__buttons">
-              <button class="main-page__start-test">Розпочати</button>
+              <button class="main-page__start-test profile-info-button profile-info-button--primary">Розпочати</button>
             </div>
           </div>
-          <div class="main-page__tests-menu"></div>
+          <div class="main-page__tests-menu profile-info"></div>
         </div>
       </div>
     </section>
