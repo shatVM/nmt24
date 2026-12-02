@@ -23,7 +23,24 @@
 
 .main-page__content {
   width: 100%;
-  background-color: rgba(255, 255, 255, 0.45);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(49, 130, 206, 0.16), transparent 34%),
+    radial-gradient(ellipse at 100% 12%, rgba(40, 167, 69, 0.13), transparent 30%),
+    radial-gradient(ellipse at 82% 100%, rgba(128, 90, 213, 0.1), transparent 34%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(245, 248, 249, 0.78));
+  background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  background-position: 0 0, 100% 0, 100% 100%, 0 0;
+  animation: main-panel-glow 36s ease-in-out infinite alternate;
+}
+
+@keyframes main-panel-glow {
+  from {
+    background-position: 0 0, 100% 0, 100% 100%, 0 0;
+  }
+
+  to {
+    background-position: 100% 25%, 0 75%, 0 0, 0 0;
+  }
 }
 
 .main-page__header {
@@ -261,7 +278,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .main-page {
+  .main-page,
+  .main-page__content {
     animation: none;
   }
 

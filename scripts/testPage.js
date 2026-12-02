@@ -406,13 +406,11 @@ async function stopTest() {
       );
     }
 
-    testPageMain.innerHTML += `
-    <button class="test__page-return-to-main">На головну</button>
-     `;
-    let button = testPageMain.querySelector(".test__page-return-to-main");
-    if (!button) {
-      return;
-    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "test__page-return-to-main";
+    button.textContent = "На головну";
+    testPageMain.appendChild(button);
     button.addEventListener("click", function () {
       // localStorage.clear();
       cleatLocalstorageTestRows();

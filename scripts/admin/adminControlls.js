@@ -8,10 +8,15 @@ export function createAdminHeader(role) {
     return;
   }
 
+  const currentPath = location.pathname.endsWith("/")
+    ? `${location.pathname}index.html`
+    : location.pathname;
+  const homePath = new URL("index.html", location.href).pathname;
+
   console.log("createAdminHeader", role);
 
   const logoBlock = `
-    <a href="index.html" class="header__logo">
+    <a href="index.html" class="header__logo"${currentPath === homePath ? ' aria-current="page"' : ""}>
       <img src="img/logo.png" alt="logo" />
     </a>
   `;
@@ -42,16 +47,18 @@ export function createAdminHeader(role) {
       ${logoBlock}
       <nav class="header__nav">
         ${items
-          .map(
-            (item) => `
-          <a href="${item.href}" class="header__nav-item"${item.external ? ' target="_blank"' : ""}>
+          .map((item) => {
+            const itemPath = new URL(item.href, location.href).pathname;
+            const isCurrentPage = itemPath === currentPath;
+            return `
+          <a href="${item.href}" class="header__nav-item"${isCurrentPage ? ' aria-current="page"' : ""}${item.external ? ' target="_blank"' : ""}>
             <span class="header__nav-icon">
               <img src="${item.icon}" alt="${item.label}" />
             </span>
             <span class="header__nav-text">${item.label}</span>
           </a>
-        `
-          )
+        `;
+          })
           .join("")}
       </nav>
     </div>
