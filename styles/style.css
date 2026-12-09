@@ -358,7 +358,8 @@ button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page_
 button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__reload:not(.active),
 button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__hide,
 button:not(.admin-page__timer-button):not(.admin-page__count-button).hide-button,
-button:not(.admin-page__timer-button):not(.admin-page__count-button).reset-filters {
+button:not(.admin-page__timer-button):not(.admin-page__count-button).reset-filters,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).change-subject-button.default {
   --button-background: #eef1f3;
   --button-border: #d7dee2;
   --button-color: #4b5960;
