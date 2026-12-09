@@ -64,7 +64,26 @@
   margin: 0;
   padding: 6px 14px;
   background-color: #fff;
+  border: 1px solid #e4e9ec;
   border-left: 4px solid #3182ce;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px rgba(38, 57, 68, 0.06);
+  transition: background-color 0.24s ease, box-shadow 0.28s ease,
+    transform 0.28s cubic-bezier(0.2, 0.75, 0.25, 1), border-color 0.24s ease;
+}
+
+.tests-menu__section:hover,
+.tests-menu__section:focus-within {
+  border-top-color: #cbded0;
+  border-right-color: #cbded0;
+  border-bottom-color: #cbded0;
+  background-color: #f5faf6;
+  box-shadow: 0 10px 22px rgba(38, 75, 48, 0.16);
+  transform: translateY(-3px) scale(1.006);
+}
+
+.tests-menu__section:active {
+  transform: translateY(-1px) scale(0.998);
 }
 
 .tests-menu__section:nth-child(6n + 2) {
@@ -116,6 +135,43 @@
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+.materials-page__item {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.materials-page__item:focus-visible {
+  outline: 3px solid rgba(40, 167, 69, 0.45);
+  outline-offset: 3px;
+}
+
+.materials-page__format {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid #d5e8d2;
+  border-radius: 999px;
+  background-color: #edf6eb;
+  color: #355f37;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color 0.24s ease, border-color 0.24s ease,
+    color 0.24s ease;
+}
+
+.materials-page__item:hover .materials-page__format,
+.materials-page__item:focus-visible .materials-page__format {
+  border-color: #b8d9c0;
+  background-color: #dcefe1;
+  color: #245c34;
 }
 
 .tests-menu__section .section-dropdown {
@@ -287,6 +343,15 @@
     padding: 12px;
   }
 
+  .materials-page__item {
+    padding: 12px;
+  }
+
+  .materials-page__format {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
   .main-page__login {
     padding: 14px;
   }
@@ -303,7 +368,15 @@
   }
 
   .tests-menu__section .section-dropdown,
-  .tests-menu__section.opened .section-dropdown .section-dropdown__item {
+  .tests-menu__section.opened .section-dropdown .section-dropdown__item,
+  .tests-menu__section,
+  .materials-page__format {
     transition: none;
+  }
+
+  .tests-menu__section:hover,
+  .tests-menu__section:focus-within,
+  .tests-menu__section:active {
+    transform: none;
   }
 }
