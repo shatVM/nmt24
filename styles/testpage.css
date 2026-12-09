@@ -147,6 +147,26 @@
   background-color: #f5f8f6;
 }
 
+.header__change-test .change-subject-button.active {
+  --button-background: #edf6eb;
+  --button-border: #d5e8d2;
+  --button-color: #355f37;
+  --button-hover-background: #dcefe1;
+  --button-hover-border: #b8d9c0;
+  --button-glow: rgba(40, 167, 69, 0.38);
+  --button-glow-soft: rgba(40, 167, 69, 0.15);
+}
+
+.header__change-test .change-subject-button.default {
+  --button-background: #eef1f3;
+  --button-border: #d7dee2;
+  --button-color: #4b5960;
+  --button-hover-background: #e1e9ed;
+  --button-hover-border: #b8c5cb;
+  --button-glow: rgba(96, 116, 125, 0.36);
+  --button-glow-soft: rgba(96, 116, 125, 0.15);
+}
+
 @media (max-width: 426px) {
   .header__info-row .header__change-test {
     width: 100%;
