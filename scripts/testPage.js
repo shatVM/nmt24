@@ -839,10 +839,13 @@ function openAlert() {
   let testMain = document.querySelector("main");
   let alert = document.createElement("div");
   alert.classList.add("alert-popup");
+  alert.setAttribute("role", "dialog");
+  alert.setAttribute("aria-modal", "true");
+  alert.setAttribute("aria-labelledby", "air-alert-pause-title");
   alert.innerHTML = `
   <div class="alert-popup__content">
-    <button class="close-popup">x</button>
-    <h3 class="alert-popup__title">
+    <button type="button" class="close-popup" aria-label="Закрити">×</button>
+    <h3 id="air-alert-pause-title" class="alert-popup__title">
       Ви хочете призупинити тестування через повітряну тривогу?
     </h3>
     <ul class="alert-popup__list">
@@ -853,8 +856,9 @@ function openAlert() {
       </li>
       <li>
         <p class="alert-popup__text">
-          ваші відповіді залишаться на цьому пристрої, але НЕ будуть перевірені
-          та збережені на сервері, до завершення тесту
+          ваші відповіді залишаться на цьому пристрої, але
+          <strong>НЕ</strong> будуть перевірені та збережені на сервері до
+          завершення тесту
         </p>
       </li>
       <li>
@@ -864,10 +868,14 @@ function openAlert() {
         </p>
       </li>
     </ul>
-    <div  class="password-form">
-      <p></p>
-      <input class = "digit" type="text" name="" id="" />
-      <button>Зупинити</button>
+    <div class="password-form">
+      <p aria-live="polite"></p>
+      <label for="pause-code">Код підтвердження</label>
+      <input class="digit" type="text" name="pause-code" id="pause-code"
+        autocomplete="off" placeholder="Введіть код" />
+      <button type="button" class="alert-popup__submit buttons__button-no">
+        Зупинити тест
+      </button>
     </div>
   </div>
   `;
@@ -906,7 +914,9 @@ function openPausedTestAlert() {
   alertMain.innerHTML = `   
   <p>Тест проходить: <b>${username}</b></p>
   <p>Тест проходить: <b>${formatClassName(usergroup)}</b></p>
-  <h1 class="resume-test__text">Тест зупинено через повітряну тривогу!</h1>
+  <h1 id="air-alert-pause-title" class="resume-test__text">
+    Тест зупинено через повітряну тривогу!
+  </h1>
   <button class="resume-test__button">Продовжити тестування</button>`;
 
   let resumeTestButton = alert.querySelector(".resume-test__button");
