@@ -264,6 +264,7 @@ function createTestInterface(username, usergroup) {
   <span class="name">${username}</span>, група
   <span class="group">${formatClassName(usergroup)}</span>
 </p>`;
+  testPageHeader.hidden = false;
 
   let testPageMain = document.querySelector(".test-page__main");
 
@@ -709,7 +710,7 @@ function showQuestionNumber(generalQuestions, questionNumber) {
   if (questionNumberBlock) {
     questionNumberBlock.innerHTML = `Завдання <span class="currNum">${
       +questionNumber + 1
-    }</span> з<span class="genNum">${generalQuestions}</span>`;
+    }</span> з <span class="genNum">${generalQuestions}</span>`;
   }
 }
 
