@@ -111,16 +111,15 @@
   align-items: center;
   gap: 10px;
   padding: 10px 10px;
-  /* border: 2px solid #ff611d; */
-  border: 2px solid #f24e5e;
+  border: 2px solid #b8d7f0;
   border-radius: 10px;
   max-width: 200px;
   width: 100%;
   text-align: center;
   font-weight: 600;
   font-size: 32px;
-  background-color: #9fb4cf;
-  color: #333232;
+  background-color: #eaf4ff;
+  color: #174a7e;
 }
 @media (max-width: 426px) {
   .header__info-row .header__timer {
@@ -190,7 +189,10 @@
 }
 
 .header-navigation .header-navigation__item {
-  border: solid 1px #ffaaaa;
+  border: 1px solid #d7dee2;
+  border-radius: 8px;
+  background-color: #eef1f3;
+  color: #4b5960;
   font-size: 18px;
   height: 30px;
   width: 30px;
@@ -206,7 +208,9 @@
   border: 4px solid #1c69f7 !important;
 }
 .header-navigation .header-navigation__item.passed {
-  background-color: #96d3f7;
+  border-color: #b8d7f0;
+  background-color: #eaf4ff;
+  color: #174a7e;
 }
 
 /* кнопки до тесту */
