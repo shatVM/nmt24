@@ -272,7 +272,7 @@ function createTestInterface(username, usergroup) {
       <div class="header__change-test">
   
       </div>
-      <div class="header__timer">
+      <div class="header__timer" title="Зупинити у випадку повітряної тривоги">
       
         <img src="img/timer.png" alt="" class="header__img" />   
   
