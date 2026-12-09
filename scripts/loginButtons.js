@@ -1,25 +1,55 @@
 import * as importConfig from "./dev/config.js";
 
-let googleURI = encodeURI(`${importConfig.api_url}/v1/auth/google`)
-let discordURI = encodeURI(`https://discord.com/oauth2/authorize?client_id=1238104668266299462&response_type=code&redirect_uri=${importConfig.api_url}/v1/auth/discord&scope=identify+email`)
-let githubURI = encodeURI(`https://github.com/login/oauth/authorize?client_id=Ov23li2iENFpM2jD4ndn&scope=user`)
+const googleSignInContainer = document.getElementById("loginButtons");
+const googleLoginUri = `${importConfig.api_url}/v1/auth/google`;
 
+function renderGoogleSignInButton() {
+  const googleIdentity = window.google?.accounts?.id;
+  if (!googleSignInContainer || !googleIdentity) {
+    console.error(
+      "Google Identity Services is unavailable; sign-in button was not rendered."
+    );
+    return;
+  }
 
+  googleIdentity.initialize({
+    client_id: importConfig.google_client_id,
+    ux_mode: "redirect",
+    login_uri: googleLoginUri,
+    auto_select: false,
+    context: "signin"
+  });
 
-let buttonsHtml = `
-<div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
-    data-text="signin_with" data-size="large" data-locale="uk" data-logo_alignment="center" data-width="400">
-  </div>
-  <button type="button"
-    onclick="location.href='${discordURI}';"
-    class="discord-button"><img src="img/discord-logo.svg" alt=""> Вхід через Discord</button>
-    <button type="button"
-    onclick="location.href='${githubURI}';"
-    class="discord-button github"><img src="img/github-logo.svg" alt=""> Вхід через Github</button>
-  
-<div id="g_id_onload" data-client_id="${importConfig.google_client_id}"
-    data-context="signin" data-ux_mode="popup"
-    data-login_uri="${googleURI}" data-auto_prompt="false">
-  </div>`
+  googleIdentity.renderButton(googleSignInContainer, {
+    type: "standard",
+    shape: "rectangular",
+    theme: "outline",
+    text: "signin_with",
+    size: "large",
+    locale: "uk",
+    logo_alignment: "center",
+    width: Math.min(googleSignInContainer.clientWidth || 400, 400)
+  });
+}
 
-document.getElementById("loginButtons").innerHTML = buttonsHtml;
+if (googleSignInContainer) {
+  if (window.google?.accounts?.id) {
+    renderGoogleSignInButton();
+  } else {
+    const googleIdentityScript = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (googleIdentityScript) {
+      googleIdentityScript.addEventListener("load", renderGoogleSignInButton, {
+        once: true
+      });
+      googleIdentityScript.addEventListener(
+        "error",
+        () => console.error("Failed to load Google Identity Services."),
+        { once: true }
+      );
+    } else {
+      console.error("Google Identity Services script was not found.");
+    }
+  }
+}

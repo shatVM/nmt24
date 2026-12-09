@@ -278,32 +278,6 @@ html {
   gap: 12px;
 }
 
-.discord-button {
-  display: block;
-  background-color: #5865f2;
-  width: 400px;
-  padding: 10px;
-  cursor: pointer;
-  border-radius: 5px;
-  text-align: center;
-  color: #fff;
-  font-size: 18px;
-  margin-top: 20px;
-  user-select: none;
-}
-
-.discord-button img {
-  width: 20px;
-  height: 20px;
-  vertical-align: middle;
-  position: relative;
-  margin-bottom: 2px;
-}
-
-.github {
-  background-color: #080808;
-}
-
 button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button) {
   box-sizing: border-box;
   width: 160px;
@@ -380,16 +354,6 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   border-color: #28a745;
   background-color: #fff;
   color: #2d3436;
-}
-
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).discord-button {
-  border-color: #5865f2;
-  background-color: #5865f2;
-}
-
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).discord-button.github {
-  border-color: #080808;
-  background-color: #080808;
 }
 
 button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).test-footer__finish,

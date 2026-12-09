@@ -238,6 +238,25 @@
   width: 100%;
 }
 
+.main-page__login .or {
+  align-self: center;
+  margin: 0;
+  color: #6c757d;
+  font-size: 14px;
+}
+
+.main-page__login #loginButtons {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  justify-content: center;
+}
+
+.main-page__login .g_id_signin {
+  max-width: 100%;
+  margin: 0;
+}
+
 .main-page__login-panel > p:first-of-type:not(.main-page__login-description) {
   color: #c62828;
   line-height: 1.4;

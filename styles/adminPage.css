@@ -81,6 +81,15 @@
   /* Тінь на 5 пікселів з прозорістю */
 }
 
+.user-results a.materials-page__item {
+  display: block;
+}
+
+.user-results a.materials-page__item:focus-visible {
+  outline: 3px solid rgba(40, 167, 69, 0.45);
+  outline-offset: 2px;
+}
+
 .admin-user-link {
   color: inherit;
   text-decoration: underline;
