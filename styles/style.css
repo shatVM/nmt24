@@ -278,53 +278,73 @@ html {
   gap: 12px;
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button) {
+button:not(.admin-page__timer-button):not(.admin-page__count-button) {
+  --button-background: #edf6eb;
+  --button-border: #d5e8d2;
+  --button-color: #355f37;
+  --button-hover-background: #dcefe1;
+  --button-hover-border: #b8d9c0;
+  --button-glow: rgba(40, 167, 69, 0.38);
+  --button-glow-soft: rgba(40, 167, 69, 0.15);
   box-sizing: border-box;
-  width: 160px;
+  width: auto;
   min-width: 0;
   max-width: 100%;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid #28a745;
-  border-radius: 8px;
-  background-color: #28a745;
-  color: #fff;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--button-border);
+  border-radius: 999px;
+  background-color: var(--button-background);
+  color: var(--button-color);
+  box-shadow: 0 2px 6px rgba(53, 95, 55, 0.08);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.2;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease,
-    transform 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.22s ease, transform 0.22s ease;
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):hover {
-  filter: brightness(0.93);
+button:not(.admin-page__timer-button):not(.admin-page__count-button):hover:not(:disabled) {
+  border-color: var(--button-hover-border);
+  background-color: var(--button-hover-background);
+  box-shadow: 0 0 0 3px var(--button-glow-soft), 0 0 18px var(--button-glow);
+  filter: none;
+  transform: translateY(-1px);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):focus-visible {
-  outline: 3px solid rgba(40, 167, 69, 0.35);
+button:not(.admin-page__timer-button):not(.admin-page__count-button):focus-visible {
+  outline: 3px solid var(--button-glow-soft);
   outline-offset: 2px;
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button):disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
+button:not(.admin-page__timer-button):not(.admin-page__count-button):active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).icon-action-button {
+button:not(.admin-page__timer-button):not(.admin-page__count-button):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+  transform: none;
+}
+
+button:not(.admin-page__timer-button):not(.admin-page__count-button).icon-action-button {
   display: inline-flex;
-  width: 32px;
-  min-width: 32px;
-  max-width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
   padding: 0;
+  border-radius: 50%;
 }
 
 .icon-action-button img {
@@ -334,48 +354,85 @@ button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-b
   object-fit: contain;
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__refresh-button,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__reload:not(.active),
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__hide,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).hide-button,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).reset-filters {
-  border-color: #adb5bd;
-  background-color: #e9ecef;
-  color: #212529;
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__refresh-button,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__reload:not(.active),
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__hide,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).hide-button,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).reset-filters {
+  --button-background: #eef1f3;
+  --button-border: #d7dee2;
+  --button-color: #4b5960;
+  --button-hover-background: #e1e9ed;
+  --button-hover-border: #b8c5cb;
+  --button-glow: rgba(96, 116, 125, 0.36);
+  --button-glow-soft: rgba(96, 116, 125, 0.15);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__reload.active {
-  border-color: #28a745;
-  background-color: #28a745;
-  color: #fff;
+button:not(.admin-page__timer-button):not(.admin-page__count-button).test-footer__finish,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__delete,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__finish-test,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-users__delete,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).logout-button,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).buttons__button-no,
+button:not(.admin-page__timer-button):not(.admin-page__count-button).test-finish-confirmation__cancel {
+  --button-background: #fff0f0;
+  --button-border: #f0caca;
+  --button-color: #9d2b37;
+  --button-hover-background: #ffe0e3;
+  --button-hover-border: #e9a6ad;
+  --button-glow: rgba(220, 53, 69, 0.38);
+  --button-glow-soft: rgba(220, 53, 69, 0.15);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).change-subject-button.default {
-  border-color: #28a745;
-  background-color: #fff;
-  color: #2d3436;
+button:not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish.icon-action-button {
+  --button-background: #fff4e8;
+  --button-border: #f5d1a7;
+  --button-color: #8c4a0b;
+  --button-hover-background: #ffe5c7;
+  --button-hover-border: #eebc7a;
+  --button-glow: rgba(253, 126, 20, 0.4);
+  --button-glow-soft: rgba(253, 126, 20, 0.16);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).test-footer__finish,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__delete,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__finish-test,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-users__delete,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).logout-button,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).buttons__button-no,
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).test-finish-confirmation__cancel {
-  border-color: #dc3545;
-  background-color: #dc3545;
+button:not(.admin-page__timer-button):not(.admin-page__count-button).change-accaunt-button {
+  --button-background: #fff9db;
+  --button-border: #f0df89;
+  --button-color: #74600c;
+  --button-hover-background: #fff1a8;
+  --button-hover-border: #dfc94f;
+  --button-glow: rgba(220, 190, 35, 0.4);
+  --button-glow-soft: rgba(220, 190, 35, 0.16);
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish.icon-action-button {
-  border-color: #e66a00;
-  background-color: #fd7e14;
+.alert-popup button.close-popup {
+  --button-background: #fff0f0;
+  --button-border: #f0caca;
+  --button-color: #9d2b37;
+  --button-hover-background: #ffe0e3;
+  --button-hover-border: #e9a6ad;
+  --button-glow: rgba(220, 53, 69, 0.38);
+  --button-glow-soft: rgba(220, 53, 69, 0.15);
+  display: inline-flex;
+  width: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
 }
 
-button:not(.close-popup):not(.admin-page__timer-button):not(.admin-page__count-button).admin-page__btn_finish.icon-action-button:hover {
-  border-color: #c75a00;
-  background-color: #e66a00;
+@media (prefers-reduced-motion: reduce) {
+  button:not(.admin-page__timer-button):not(.admin-page__count-button) {
+    transition: none;
+  }
+
+  button:not(.admin-page__timer-button):not(.admin-page__count-button):hover,
+  button:not(.admin-page__timer-button):not(.admin-page__count-button):active {
+    transform: none;
+  }
 }
 
 /* answers styles */
