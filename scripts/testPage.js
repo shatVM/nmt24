@@ -323,9 +323,9 @@ async function openTest(testInfo, answersArr = null) {
 
   // створюємо навігацію
   createTestNavigation(testQuestions);
-  // відкриваємо перше питання
-
-  openQuestion(testQuestions, 0);
+  const currentQuestionsByTest = JSON.parse(localStorage.getItem("currentQuestionsByTest") || "{}");
+  const savedQuestionNumber = Number(currentQuestionsByTest[String(testInfo.testId)] || 0);
+  openQuestion(testQuestions, savedQuestionNumber);
 
   if (answersArr != null) {
     showAnsweredInNav(answersArr);
@@ -692,6 +692,13 @@ export function openQuestion(questionsArr, questionNumber) {
     questionId = choosedTests[0];
   }
 
+  const normalizedQuestionNumber = Math.max(0, Number(questionNumber) || 0);
+  localStorage.setItem("currentQuestion", String(normalizedQuestionNumber));
+  const currentQuestionsByTest = JSON.parse(localStorage.getItem("currentQuestionsByTest") || "{}");
+  currentQuestionsByTest[String(questionId)] = normalizedQuestionNumber;
+  localStorage.setItem("currentQuestionsByTest", JSON.stringify(currentQuestionsByTest));
+  updateUserAnswers();
+
   let answers = createBlockByType(
     questionId,
     question.type,
@@ -979,11 +986,18 @@ function cleatLocalstorageTestRows() {
 export const updateUserAnswers = async () => {
   let choosedTests = localStorage.getItem("choosedTests");
   let tests = [];
+  const currentTestId = localStorage.getItem("currentTest");
+  const currentQuestionsByTest = JSON.parse(localStorage.getItem("currentQuestionsByTest") || "{}");
   if (choosedTests) {
     choosedTests = JSON.parse(choosedTests);
     choosedTests.forEach((testId) => {
       const questions = JSON.parse(localStorage.getItem(testId));
-      tests.push({ testId, answers: questions });
+      tests.push({
+        testId,
+        answers: questions,
+        currentTestId: String(currentTestId || choosedTests[0] || ""),
+        currentQuestion: Number(currentQuestionsByTest[String(testId)] || 0),
+      });
     });
   }
   //console.log(tests)

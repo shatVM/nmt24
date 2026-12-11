@@ -8,7 +8,7 @@ let currentPassingActionInProgress = false;
 let currentViewMode = "users";
 let lastProgressViewData = null;
 let progressRefreshInProgress = false;
-const progressRefreshIntervalMs = 3000;
+const progressRefreshIntervalMs = 1000;
 
 // Ініціалізація сторінки
 adminLogin();
@@ -647,10 +647,11 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
 
                             const answerCells = questionNumbers.map(number => {
                                 const answer = answersByNumber.get(number);
-                                const currentAnswerIndex = (userTest.answers || []).findIndex(item => item.submitted === false);
-                                const currentAnswer = (userTest.answers || [])[currentAnswerIndex];
-                                const currentQuestionNumber = currentAnswer
-                                    ? (Number.isFinite(currentAnswer.question) ? currentAnswer.question + 1 : currentAnswerIndex + 1)
+                                const isCurrentTest = String(userTest.currentTestId || "") === String(userTest.testId);
+                                const currentQuestionNumber = isCurrentTest
+                                    ? (Number.isFinite(Number(userTest.currentQuestion))
+                                        ? Number(userTest.currentQuestion) + 1
+                                        : null)
                                     : null;
                                 const isCurrentQuestion = currentQuestionNumber === number;
                                 if (!answer) {
