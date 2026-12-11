@@ -569,11 +569,16 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                             const badgeClass = submittedCount
                                 ? (percentage >= 50 ? "is-good" : "is-bad")
                                 : "is-empty";
+                            const fullName = String(user.name || user.email).trim();
+                            const nameParts = fullName.split(/\s+/).filter(Boolean);
+                            const shortName = nameParts.length > 1
+                                ? `${nameParts[0]} ${nameParts[1]}`
+                                : fullName;
 
                             return `
                               <tr>
                                 <th scope="row">
-                                  <span class="admin-page__subject-user-name">${escapeHtml(user.name || user.email)}</span>
+                                  <span class="admin-page__subject-user-name" title="${escapeHtml(fullName)}">${escapeHtml(shortName)}</span>
                                   <span class="admin-page__subject-percent ${badgeClass}" title="${correctCount} правильно з ${submittedCount}">${percentage}%</span>
                                 </th>
                                 ${answerCells}

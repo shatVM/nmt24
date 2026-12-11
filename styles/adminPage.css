@@ -864,21 +864,31 @@ input {
   display: flex;
   min-width: 0;
   width: 220px;
+  max-width: 220px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .admin-page__subject-user-name {
-  display: inline-block;
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
   vertical-align: middle;
-  margin-right: 8px;
+  margin-right: 4px;
   font-size: 13px;
   font-weight: 600;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-page__subject-percent {
   display: inline-flex;
+  flex: 0 0 auto;
   min-width: 48px;
   height: 22px;
   align-items: center;
