@@ -845,7 +845,7 @@ input {
 }
 
 .admin-page__subject-table thead th:first-child {
-  width: 220px;
+  width: 340px;
 }
 
 .admin-page__subject-table tbody th {
@@ -863,8 +863,8 @@ input {
 .admin-page__subject-table tbody th:nth-child(1) {
   display: flex;
   min-width: 0;
-  width: 220px;
-  max-width: 220px;
+  width: 340px;
+  max-width: 340px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -918,6 +918,32 @@ input {
   border-color: #d7dee2;
   background-color: #eef1f3;
   color: #4b5960;
+}
+
+.admin-page__subject-nmt-badge,
+.admin-page__subject-mark-badge {
+  display: inline-flex;
+  flex: 0 0 48px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-page__subject-nmt-badge {
+  border-color: #f5d1a7;
+  background-color: #fff4e8;
+  color: #8c4a0b;
+}
+
+.admin-page__subject-mark-badge {
+  border-color: #aabef3;
+  background-color: #edf3ff;
+  color: #3159a8;
 }
 
 .admin-page__subject-question-header {
@@ -1039,6 +1065,12 @@ input {
   background-color: #fff0f0;
   border-color: #f0caca;
   color: #9d2b37;
+}
+
+.admin-page__subject-answer-cell.is-current-question {
+  box-shadow: inset 0 0 0 2px #3182ce, 0 0 8px rgba(49, 130, 206, 0.9);
+  outline: 1px solid #3182ce;
+  outline-offset: -1px;
 }
 
 .admin-page__subject-answer-cell .admin-page__subject-progress-item {

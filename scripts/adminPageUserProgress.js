@@ -1,6 +1,7 @@
 import * as impPopups from "./components/popups.js";
 import * as importConfig from "./dev/config.js";
 import * as impHttp from "./http/api-router.js";
+import * as impSubject200 from "./convert200.js";
 
 let currentPassingUsers = new Map();
 let currentPassingActionInProgress = false;
@@ -416,6 +417,30 @@ function getCorrectAnswers(correctAnswersMap, testId) {
         || [];
 }
 
+function calculateLiveScores(correctCount, totalCount, subjectCode) {
+    const subjectName = impSubject200.subjects200?.[Number(subjectCode)];
+    const nmtTable = subjectName ? impSubject200[subjectName] : null;
+    const nmt200 = nmtTable?.[correctCount] || null;
+
+    let mark = null;
+    if (nmt200) {
+        for (const threshold in impSubject200.mark12) {
+            if (nmt200 < Number(threshold)) {
+                mark = impSubject200.mark12[threshold] - 1;
+                break;
+            }
+        }
+        if (mark === null) mark = 12;
+    } else if (totalCount > 0) {
+        mark = Math.max(1, Math.min(12, Math.round(correctCount / totalCount * 12)));
+    }
+
+    return {
+        nmt: nmt200 ?? "—",
+        mark: mark ?? "—",
+    };
+}
+
 function getQuestionDisplayText(question) {
     if (!question) return "";
     const questionText = question.body ?? question.text ?? question.question ?? question.title ?? question.name ?? "";
@@ -465,7 +490,7 @@ function positionQuestionTooltip(tooltip, event) {
 
     const edgeMargin = 50;
     const firstHeader = table?.querySelector("thead th:first-child");
-    const nameColumnWidth = firstHeader?.getBoundingClientRect().width || 220;
+    const nameColumnWidth = firstHeader?.getBoundingClientRect().width || 340;
     const left = tableRect.left + nameColumnWidth + edgeMargin;
     const top = tableRect.top + edgeMargin;
     const width = Math.max(0, tableRect.width - nameColumnWidth - edgeMargin * 2);
@@ -622,8 +647,15 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
 
                             const answerCells = questionNumbers.map(number => {
                                 const answer = answersByNumber.get(number);
+                                const currentAnswerIndex = (userTest.answers || []).findIndex(item => item.submitted === false);
+                                const currentAnswer = (userTest.answers || [])[currentAnswerIndex];
+                                const currentQuestionNumber = currentAnswer
+                                    ? (Number.isFinite(currentAnswer.question) ? currentAnswer.question + 1 : currentAnswerIndex + 1)
+                                    : null;
+                                const isCurrentQuestion = currentQuestionNumber === number;
                                 if (!answer) {
-                                    return '<td><span class="admin-page__subject-progress-item"></span></td>';
+                                    const emptyCellClass = `admin-page__subject-answer-cell${isCurrentQuestion ? " is-current-question" : ""}`;
+                                    return `<td class="${emptyCellClass}"><span class="admin-page__subject-progress-item"></span></td>`;
                                 }
 
                                 const answerIndex = Number.isFinite(answer.question)
@@ -636,7 +668,7 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                     && answer.answer.length === correctAnswerArr.length
                                     && answer.answer.every((item, idx) => item === correctAnswerArr[idx]);
                                 const itemClass = `admin-page__subject-progress-item ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}`;
-                                const cellClass = `admin-page__subject-answer-cell ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}`;
+                                const cellClass = `admin-page__subject-answer-cell ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}${isCurrentQuestion ? " is-current-question" : ""}`;
 
                                 return `<td class="${cellClass}"><span class="${itemClass}" title="${answer.submitted ? (isCorrect ? "Правильна відповідь" : "Неправильна відповідь") : "Ще не відповіли"}">${number}</span></td>`;
                             }).join("");
@@ -664,12 +696,15 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                             const shortName = nameParts.length > 1
                                 ? `${nameParts[0]} ${nameParts[1]}`
                                 : fullName;
+                            const liveScores = calculateLiveScores(correctCount, questionCount, testInfo?.subject ?? testInfo?.subjectId ?? test.subject ?? test.subjectId);
 
                             return `
                               <tr>
                                 <th scope="row">
                                   <span class="admin-page__subject-user-name" title="${escapeHtml(fullName)}">${escapeHtml(shortName)}</span>
                                   <span class="admin-page__subject-percent ${badgeClass}" title="${correctCount} правильно з ${submittedCount}">${percentage}%</span>
+                                  <span class="admin-page__subject-nmt-badge" title="Бал НМТ">${escapeHtml(liveScores.nmt)}</span>
+                                  <span class="admin-page__subject-mark-badge" title="Оцінка">${escapeHtml(liveScores.mark)}</span>
                                 </th>
                                 ${answerCells}
                               </tr>`;
