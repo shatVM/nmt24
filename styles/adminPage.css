@@ -974,6 +974,21 @@ input {
   margin-bottom: 6px;
 }
 
+.admin-page__question-tooltip-body {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.admin-page__question-tooltip-body img,
+.admin-page__question-tooltip-body video,
+.admin-page__question-tooltip-body canvas,
+.admin-page__question-tooltip-body svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px auto;
+}
+
 .admin-page__question-tooltip-stats {
   display: flex;
   align-items: center;

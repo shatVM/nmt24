@@ -431,9 +431,7 @@ function getQuestionDisplayText(question) {
         }
         return String(questionText);
     }
-    const temporaryElement = document.createElement("div");
-    temporaryElement.innerHTML = questionText;
-    return (temporaryElement.textContent || "").replace(/\s+/g, " ").trim();
+    return questionText;
 }
 
 function createQuestionTooltip() {
@@ -482,7 +480,7 @@ function showQuestionTooltip(header, event) {
             <span>${escapeHtml(correctCount)} з ${escapeHtml(totalCount)}</span>
             <b>${percentage}%</b>
         </div>
-        <strong>${escapeHtml(questionText)}</strong>
+        <div class="admin-page__question-tooltip-body">${questionText}</div>
     `;
     tooltip.classList.add("is-visible");
     positionQuestionTooltip(tooltip, event);
