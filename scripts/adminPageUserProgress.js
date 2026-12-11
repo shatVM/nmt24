@@ -546,8 +546,9 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                     && answer.answer.length === correctAnswerArr.length
                                     && answer.answer.every((item, idx) => item === correctAnswerArr[idx]);
                                 const itemClass = `admin-page__subject-progress-item ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}`;
+                                const cellClass = `admin-page__subject-answer-cell ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}`;
 
-                                return `<td><span class="${itemClass}" title="${answer.submitted ? (isCorrect ? "Правильна відповідь" : "Неправильна відповідь") : "Ще не відповіли"}">${number}</span></td>`;
+                                return `<td class="${cellClass}"><span class="${itemClass}" title="${answer.submitted ? (isCorrect ? "Правильна відповідь" : "Неправильна відповідь") : "Ще не відповіли"}">${number}</span></td>`;
                             }).join("");
 
                             let submittedCount = 0;

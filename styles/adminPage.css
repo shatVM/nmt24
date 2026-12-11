@@ -953,6 +953,30 @@ input {
   color: #9d2b37;
 }
 
+.admin-page__subject-answer-cell {
+  background-color: #eef1f3;
+  border-color: #d7dee2;
+  color: #4b5960;
+}
+
+.admin-page__subject-answer-cell.passed {
+  background-color: #edf6eb;
+  border-color: #d5e8d2;
+  color: #355f37;
+}
+
+.admin-page__subject-answer-cell.answer_wrong-with-bg {
+  background-color: #fff0f0;
+  border-color: #f0caca;
+  color: #9d2b37;
+}
+
+.admin-page__subject-answer-cell .admin-page__subject-progress-item {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
 .selector {
   width: 250px;
 }
