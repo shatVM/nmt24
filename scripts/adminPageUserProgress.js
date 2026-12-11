@@ -517,7 +517,7 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                             const backgroundColor = submittedCount
                                 ? `rgba(${red}, ${green}, 0, 0.38)`
                                 : "rgba(206, 212, 218, 0.55)";
-                            return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" title="${correctCount} правильно з ${submittedCount}; якість проходження ${percentage}%">${number}<small class="admin-page__subject-question-badge">${submittedCount ? "Якість " + percentage + "%" : "—"}</small></th>`;
+                            return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" title="${correctCount} правильно з ${submittedCount}; ${percentage}%">${number}<small class="admin-page__subject-question-badge">${submittedCount ? percentage + "%" : "—"}</small></th>`;
                         })
                         .join("");
 
@@ -573,7 +573,7 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                               <tr>
                                 <th scope="row">
                                   <span class="admin-page__subject-user-name">${escapeHtml(user.name || user.email)}</span>
-                                  <span class="admin-page__subject-percent ${badgeClass}" title="${correctCount} правильно з ${submittedCount}">Якість ${percentage}%</span>
+                                  <span class="admin-page__subject-percent ${badgeClass}" title="${correctCount} правильно з ${submittedCount}">${percentage}%</span>
                                 </th>
                                 ${answerCells}
                               </tr>`;

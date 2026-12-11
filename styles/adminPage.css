@@ -858,35 +858,53 @@ input {
   white-space: nowrap;
 }
 
+.admin-page__subject-table tbody th:nth-child(1) {
+  display: flex;
+  min-width: 220px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .admin-page__subject-user-name {
   display: inline-block;
   vertical-align: middle;
   margin-right: 8px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .admin-page__subject-percent {
   display: inline-flex;
-  min-width: 92px;
-  height: 24px;
+  min-width: 48px;
+  height: 22px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  font-size: 13px;
+  border: 1px solid #d5e8d2;
+  background-color: #edf6eb;
+  color: #355f37;
+  font-size: 12px;
   font-weight: 700;
-  color: #ffffff;
   vertical-align: middle;
 }
 
 .admin-page__subject-percent.is-good {
-  background-color: #4caf50;
+  border-color: #d5e8d2;
+  background-color: #edf6eb;
+  color: #355f37;
 }
 
 .admin-page__subject-percent.is-bad {
-  background-color: #dc3545;
+  border-color: #f0caca;
+  background-color: #fff0f0;
+  color: #9d2b37;
 }
 
 .admin-page__subject-percent.is-empty {
-  background-color: #adb5bd;
+  border-color: #d7dee2;
+  background-color: #eef1f3;
+  color: #4b5960;
 }
 
 .admin-page__subject-question-header {
@@ -894,20 +912,29 @@ input {
   height: 42px;
   line-height: 1;
   color: #212529;
+  font-size: 13px;
 }
 
 .admin-page__subject-question-header small {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   justify-content: center;
-  margin-top: 3px;
+  margin: 3px auto 0;
   min-height: 18px;
   padding: 1px 5px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.72);
+  background: #edf6eb;
+  border: 1px solid #d5e8d2;
   color: #212529;
+}
+
+.admin-page__subject-progress-item {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
 }
 
 .admin-page__subject-progress-item {
