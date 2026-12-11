@@ -1069,9 +1069,13 @@ input {
 
 .admin-page__subject-answer-cell.is-current-question {
   border: 1px solid #3182ce;
+  outline: 1px solid #3182ce;
+  outline-offset: -1px;
   box-shadow:
-    0 0 8px rgba(49, 130, 206, 0.55),
-    0 0 8px rgba(49, 130, 206, 0.55);
+    0 -4px 8px rgba(49, 130, 206, 0.55),
+    4px 0 8px rgba(49, 130, 206, 0.55),
+    0 4px 8px rgba(49, 130, 206, 0.55),
+    -4px 0 8px rgba(49, 130, 206, 0.55);
 }
 
 .admin-page__subject-answer-cell .admin-page__subject-progress-item {
