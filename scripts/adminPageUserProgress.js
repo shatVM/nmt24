@@ -416,6 +416,65 @@ function getCorrectAnswers(correctAnswersMap, testId) {
         || [];
 }
 
+function getQuestionDisplayText(question) {
+    if (!question) return "";
+    const questionText = question.body ?? question.text ?? question.question ?? "";
+    if (typeof questionText !== "string") return String(questionText);
+    const temporaryElement = document.createElement("div");
+    temporaryElement.innerHTML = questionText;
+    return (temporaryElement.textContent || "").replace(/\s+/g, " ").trim();
+}
+
+function createQuestionTooltip() {
+    let tooltip = document.querySelector(".admin-page__question-tooltip");
+    if (!tooltip) {
+        tooltip = document.createElement("div");
+        tooltip.className = "admin-page__question-tooltip";
+        tooltip.setAttribute("role", "tooltip");
+        document.body.appendChild(tooltip);
+    }
+    return tooltip;
+}
+
+function positionQuestionTooltip(tooltip, event) {
+    const margin = 12;
+    const gap = 14;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const tooltipWidth = tooltip.offsetWidth;
+    const tooltipHeight = tooltip.offsetHeight;
+    const placeLeft = event.clientX + gap + tooltipWidth > viewportWidth - margin;
+
+    let left = placeLeft
+        ? event.clientX - gap - tooltipWidth
+        : event.clientX + gap;
+    let top = event.clientY - tooltipHeight / 2;
+
+    left = Math.max(margin, Math.min(left, viewportWidth - tooltipWidth - margin));
+    top = Math.max(margin, Math.min(top, viewportHeight - tooltipHeight - margin));
+
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(top)}px`;
+}
+
+function showQuestionTooltip(header, event) {
+    const tooltip = createQuestionTooltip();
+    const correctCount = header.dataset.correctCount || "0";
+    const totalCount = header.dataset.totalCount || "0";
+    const questionText = header.dataset.questionText || "Текст питання відсутній";
+
+    tooltip.innerHTML = `
+        <strong>${escapeHtml(questionText)}</strong>
+        <span>${escapeHtml(correctCount)} з ${escapeHtml(totalCount)} правильно</span>
+    `;
+    tooltip.classList.add("is-visible");
+    positionQuestionTooltip(tooltip, event);
+}
+
+function hideQuestionTooltip() {
+    document.querySelector(".admin-page__question-tooltip")?.classList.remove("is-visible");
+}
+
 function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) {
     const testInfoById = new Map();
     for (const testInfo of testsInfo) {
@@ -472,8 +531,9 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                 .sort((a, b) => String(a.test.name || "").localeCompare(String(b.test.name || ""), "uk"))
                 .map(({ test, testInfo, users: testUsers }) => {
                     let questionCount = (test.answers || []).length;
+                    let testQuestions = [];
                     if (testInfo?.questions) {
-                        let testQuestions = testInfo.questions;
+                        testQuestions = testInfo.questions;
                         if (typeof testQuestions === "string") {
                             try {
                                 testQuestions = JSON.parse(testQuestions || "[]");
@@ -517,7 +577,8 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                             const backgroundColor = submittedCount
                                 ? `rgba(${red}, ${green}, 0, 0.38)`
                                 : "rgba(206, 212, 218, 0.55)";
-                            return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" title="${correctCount} правильно з ${submittedCount}; ${percentage}%">${number}<small class="admin-page__subject-question-badge">${submittedCount ? percentage + "%" : "—"}</small></th>`;
+                            const questionText = getQuestionDisplayText(testQuestions[number - 1]);
+                            return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" data-correct-count="${correctCount}" data-total-count="${testUsers.length}" data-question-text="${escapeHtml(questionText)}">${number}</th>`;
                         })
                         .join("");
 
@@ -637,6 +698,26 @@ async function getTestsInformation(testIds) {
  */
 function initStaticEventListeners() {
     const usersContainer = document.querySelector(".admin-page__users");
+
+    usersContainer.addEventListener("mouseover", event => {
+        const header = event.target.closest(".admin-page__subject-question-header");
+        if (header) showQuestionTooltip(header, event);
+    });
+
+    usersContainer.addEventListener("mousemove", event => {
+        const header = event.target.closest(".admin-page__subject-question-header");
+        const tooltip = document.querySelector(".admin-page__question-tooltip");
+        if (header && tooltip?.classList.contains("is-visible")) {
+            positionQuestionTooltip(tooltip, event);
+        }
+    });
+
+    usersContainer.addEventListener("mouseout", event => {
+        const header = event.target.closest(".admin-page__subject-question-header");
+        if (header && !header.contains(event.relatedTarget)) {
+            hideQuestionTooltip();
+        }
+    });
 
     usersContainer.addEventListener("click", event => {
         const toggle = event.target.closest(".admin-page__subject-toggle");

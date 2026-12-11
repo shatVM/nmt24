@@ -945,6 +945,41 @@ input {
   color: #212529;
 }
 
+.admin-page__question-tooltip {
+  position: fixed;
+  z-index: 1000;
+  display: none;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 50vh;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid #d5dbe0;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(33, 37, 41, 0.18);
+  color: #343a40;
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.admin-page__question-tooltip.is-visible {
+  display: block;
+}
+
+.admin-page__question-tooltip strong {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.admin-page__question-tooltip span {
+  display: block;
+  color: #355f37;
+  font-weight: 700;
+}
+
 .admin-page__subject-progress-item {
   width: 22px;
   height: 22px;
