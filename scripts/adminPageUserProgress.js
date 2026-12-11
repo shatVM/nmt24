@@ -4,6 +4,8 @@ import * as impHttp from "./http/api-router.js";
 
 let currentPassingUsers = new Map();
 let currentPassingActionInProgress = false;
+let currentViewMode = "users";
+let lastProgressViewData = null;
 
 // Ініціалізація сторінки
 adminLogin();
@@ -159,7 +161,12 @@ async function appendData() {
         currentPassingUsers = new Map(users.map(user => [String(user.email), user]));
         
         if (users.length === 0) {
-            usersContainer.innerHTML = "<h4>Зараз немає користувачів, які проходять тести</h4>";
+            lastProgressViewData = { users: [], testsInfo: [], correctAnswersMap: new Map(), testTimeById: new Map() };
+            if (currentViewMode === "subjects") {
+                usersContainer.innerHTML = "<h4>Зараз немає користувачів, які проходять тести</h4>";
+            } else {
+                usersContainer.innerHTML = "<h4>Зараз немає користувачів, які проходять тести</h4>";
+            }
             updateH2Count();
             return;
         }
@@ -172,6 +179,14 @@ async function appendData() {
             test.testId,
             JSON.parse(test.questions || "[]").map(q => q.correctAnswers)
         ]));
+        lastProgressViewData = { users, testsInfo, correctAnswersMap, testTimeById };
+
+        if (currentViewMode === "subjects") {
+            renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap);
+            updateH2Count();
+            updateSelectAllButtonState();
+            return;
+        }
 
         const userEmailsOnPage = new Set([...usersContainer.querySelectorAll(".admin-page__users-user")].map(el => el.dataset.userEmail));
         const incomingUserEmails = new Set(users.map(u => u.email));
@@ -350,6 +365,130 @@ function createAllTestBlocksHTML(tests, correctAnswersMap) {
     }).join('');
 }
 
+function getSubjectName(subjectCode) {
+    const names = {
+        0: "Історія України",
+        1: "Математика",
+        2: "Українська мова",
+        3: "Англійська мова",
+        4: "Фізика",
+        5: "Хімія",
+        6: "Біологія",
+        7: "Географія",
+        8: "Інформатика",
+        9: "Українська література",
+    };
+    return names[Number(subjectCode)] || (subjectCode !== undefined && subjectCode !== null && subjectCode !== ""
+        ? `Предмет ${subjectCode}`
+        : "Інший предмет");
+}
+
+function getCorrectAnswers(correctAnswersMap, testId) {
+    return correctAnswersMap.get(testId) || correctAnswersMap.get(String(testId)) || [];
+}
+
+function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) {
+    const testInfoById = new Map(testsInfo.map(test => [String(test.testId), test]));
+    const subjectGroups = new Map();
+
+    for (const user of users) {
+        for (const test of user.tests || []) {
+            const testInfo = testInfoById.get(String(test.testId));
+            const subjectCode = testInfo?.subject ?? test.subject;
+            const subjectName = getSubjectName(subjectCode);
+            const testId = String(test.testId);
+
+            if (!subjectGroups.has(subjectName)) {
+                subjectGroups.set(subjectName, new Map());
+            }
+            const testGroup = subjectGroups.get(subjectName);
+            if (!testGroup.has(testId)) {
+                testGroup.set(testId, { test, testInfo, users: [] });
+            }
+            testGroup.get(testId).users.push({ user, test });
+        }
+    }
+
+    if (subjectGroups.size === 0) {
+        usersContainer.innerHTML = "<h4>Немає активних тестів для відображення</h4>";
+        return;
+    }
+
+    const subjectHTML = [...subjectGroups.entries()]
+        .sort(([a], [b]) => a.localeCompare(b, "uk"))
+        .map(([subjectName, testGroups]) => {
+            const testHTML = [...testGroups.values()]
+                .sort((a, b) => String(a.test.name || "").localeCompare(String(b.test.name || ""), "uk"))
+                .map(({ test, users: testUsers }) => {
+                    const questionNumbers = [...new Set((test.answers || []).map((answer, index) =>
+                        Number.isFinite(answer.question) ? answer.question + 1 : index + 1
+                    ))].sort((a, b) => a - b);
+
+                    const headerCells = questionNumbers
+                        .map(number => `<th scope="col">${number}</th>`)
+                        .join("");
+
+                    const rows = testUsers
+                        .sort((a, b) => String(a.user.name || "").localeCompare(String(b.user.name || ""), "uk"))
+                        .map(({ user, test: userTest }) => {
+                            const answersByNumber = new Map((userTest.answers || []).map((answer, index) => [
+                                Number.isFinite(answer.question) ? answer.question + 1 : index + 1,
+                                answer,
+                            ]));
+                            const correctAnswers = getCorrectAnswers(correctAnswersMap, userTest.testId);
+
+                            const answerCells = questionNumbers.map(number => {
+                                const answer = answersByNumber.get(number);
+                                if (!answer) {
+                                    return '<td><span class="admin-page__subject-progress-item"></span></td>';
+                                }
+
+                                const answerIndex = (userTest.answers || []).findIndex(item => item === answer);
+                                const correctAnswerArr = correctAnswers[answerIndex] || [];
+                                const isCorrect = answer.submitted
+                                    && Array.isArray(answer.answer)
+                                    && Array.isArray(correctAnswerArr)
+                                    && answer.answer.length === correctAnswerArr.length
+                                    && answer.answer.every((item, idx) => item === correctAnswerArr[idx]);
+                                const itemClass = `admin-page__subject-progress-item ${answer.submitted ? "passed" : ""} ${answer.submitted && !isCorrect ? "answer_wrong-with-bg" : ""}`;
+
+                                return `<td><span class="${itemClass}" title="${answer.submitted ? (isCorrect ? "Правильна відповідь" : "Неправильна відповідь") : "Ще не відповіли"}">${number}</span></td>`;
+                            }).join("");
+
+                            return `
+                              <tr>
+                                <th scope="row">${escapeHtml(user.name || user.email)}</th>
+                                ${answerCells}
+                              </tr>`;
+                        }).join("");
+
+                    return `
+                      <section class="admin-page__subject-test">
+                        <h3>${escapeHtml(test.name || "Тест")}</h3>
+                        <div class="admin-page__subject-table-wrapper">
+                          <table class="admin-page__subject-table">
+                            <thead>
+                              <tr>
+                                <th scope="col">ПІБ</th>
+                                ${headerCells}
+                              </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                          </table>
+                        </div>
+                      </section>`;
+                }).join("");
+
+            return `
+              <section class="admin-page__subject-section profile-details">
+                <h2>${escapeHtml(subjectName)}</h2>
+                ${testHTML}
+              </section>`;
+        }).join("");
+
+    usersContainer.innerHTML = `<div class="admin-page__subjects">${subjectHTML}</div>`;
+}
+
 /**
  * Отримує інформацію про тести з бази даних.
  * @param {Array} testIds - Масив ID тестів.
@@ -375,6 +514,19 @@ async function getTestsInformation(testIds) {
  */
 function initStaticEventListeners() {
     const usersContainer = document.querySelector(".admin-page__users");
+
+    document.querySelectorAll(".admin-page__view-button").forEach(button => {
+        button.addEventListener("click", () => {
+            currentViewMode = button.dataset.view === "subjects" ? "subjects" : "users";
+            document.querySelectorAll(".admin-page__view-button").forEach(viewButton => {
+                const isActive = viewButton === button;
+                viewButton.classList.toggle("is-active", isActive);
+                viewButton.setAttribute("aria-pressed", String(isActive));
+            });
+            adminPage();
+        });
+    });
+
     usersContainer.addEventListener("click", async (event) => {
         const target = event.target;
 
@@ -630,7 +782,7 @@ function initTimer() {
  * Оновлює лічильник користувачів, які проходять тестування.
  */
 function updateH2Count() {
-    const h2Count = document.querySelectorAll(".admin-page__users-user").length;
+    const h2Count = currentPassingUsers.size;
     document.querySelector(".admin-page__count-button").textContent = "Тестуються: " + h2Count;
 }
 
