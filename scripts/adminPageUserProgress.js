@@ -6,6 +6,8 @@ let currentPassingUsers = new Map();
 let currentPassingActionInProgress = false;
 let currentViewMode = "users";
 let lastProgressViewData = null;
+let progressRefreshInProgress = false;
+const progressRefreshIntervalMs = 3000;
 
 // Ініціалізація сторінки
 adminLogin();
@@ -897,14 +899,14 @@ function initTimer() {
     const timerButton = document.querySelector(".admin-page__timer-button");
     if (!timerButton || timerButton.dataset.initialized) return;
 
-    let timer = 60;
+    let timer = progressRefreshIntervalMs / 1000;
     timerButton.textContent = timer;
     timerButton.dataset.initialized = "true";
 
     setInterval(() => {
         updateRemainingTimers();
         timerButton.textContent = timer;
-        timer = (timer > 0) ? timer - 1 : 60;
+        timer = (timer > 0) ? timer - 1 : progressRefreshIntervalMs / 1000;
     }, 1000);
 }
 
@@ -954,7 +956,21 @@ function getSelectedUsers() {
  * Ініціалізує автоматичне оновлення сторінки.
  */
 function initRefreshing() {
-    setInterval(() => {
-        if (!currentPassingActionInProgress) adminPage();
-    }, 60000);
+    const refreshProgress = async () => {
+        if (progressRefreshInProgress || currentPassingActionInProgress) return;
+        progressRefreshInProgress = true;
+        try {
+            await adminPage();
+        } finally {
+            progressRefreshInProgress = false;
+        }
+    };
+
+    setInterval(refreshProgress, progressRefreshIntervalMs);
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refreshProgress();
+    });
+
+    window.addEventListener("focus", refreshProgress);
 }
