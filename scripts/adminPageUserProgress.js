@@ -418,8 +418,19 @@ function getCorrectAnswers(correctAnswersMap, testId) {
 
 function getQuestionDisplayText(question) {
     if (!question) return "";
-    const questionText = question.body ?? question.text ?? question.question ?? "";
-    if (typeof questionText !== "string") return String(questionText);
+    const questionText = question.body ?? question.text ?? question.question ?? question.title ?? question.name ?? "";
+    if (Array.isArray(questionText)) {
+        return questionText
+            .map(item => typeof item === "string" ? item : item?.text ?? item?.body ?? "")
+            .filter(Boolean)
+            .join(" ");
+    }
+    if (typeof questionText !== "string") {
+        if (typeof questionText === "object") {
+            return getQuestionDisplayText(questionText);
+        }
+        return String(questionText);
+    }
     const temporaryElement = document.createElement("div");
     temporaryElement.innerHTML = questionText;
     return (temporaryElement.textContent || "").replace(/\s+/g, " ").trim();
@@ -462,10 +473,16 @@ function showQuestionTooltip(header, event) {
     const correctCount = header.dataset.correctCount || "0";
     const totalCount = header.dataset.totalCount || "0";
     const questionText = header.dataset.questionText || "Текст питання відсутній";
+    const percentage = Number(totalCount) > 0
+        ? Math.round(Number(correctCount) / Number(totalCount) * 100)
+        : 0;
 
     tooltip.innerHTML = `
+        <div class="admin-page__question-tooltip-stats">
+            <span>${escapeHtml(correctCount)} з ${escapeHtml(totalCount)}</span>
+            <b>${percentage}%</b>
+        </div>
         <strong>${escapeHtml(questionText)}</strong>
-        <span>${escapeHtml(correctCount)} з ${escapeHtml(totalCount)} правильно</span>
     `;
     tooltip.classList.add("is-visible");
     positionQuestionTooltip(tooltip, event);
@@ -571,10 +588,10 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                 if (isCorrect) correctCount++;
                             });
 
-                            const percentage = submittedCount ? Math.round(correctCount / submittedCount * 100) : 0;
+                            const percentage = testUsers.length ? Math.round(correctCount / testUsers.length * 100) : 0;
                             const red = Math.round(255 - percentage * 2.55);
                             const green = Math.round(percentage * 2.55);
-                            const backgroundColor = submittedCount
+                            const backgroundColor = testUsers.length
                                 ? `rgba(${red}, ${green}, 0, 0.38)`
                                 : "rgba(206, 212, 218, 0.55)";
                             const questionText = getQuestionDisplayText(testQuestions[number - 1]);

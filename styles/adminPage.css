@@ -974,8 +974,16 @@ input {
   margin-bottom: 6px;
 }
 
-.admin-page__question-tooltip span {
-  display: block;
+.admin-page__question-tooltip-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.admin-page__question-tooltip-stats span,
+.admin-page__question-tooltip-stats b {
   color: #355f37;
   font-weight: 700;
 }
