@@ -434,6 +434,17 @@ function getQuestionDisplayText(question) {
     return questionText;
 }
 
+function preloadQuestionImages(questionHtml) {
+    if (!questionHtml || typeof questionHtml !== "string") return;
+    const temporaryElement = document.createElement("div");
+    temporaryElement.innerHTML = questionHtml;
+    temporaryElement.querySelectorAll("img").forEach(image => {
+        if (!image.src) return;
+        const preloadImage = new Image();
+        preloadImage.src = image.src;
+    });
+}
+
 function createQuestionTooltip() {
     let tooltip = document.querySelector(".admin-page__question-tooltip");
     if (!tooltip) {
@@ -446,24 +457,26 @@ function createQuestionTooltip() {
 }
 
 function positionQuestionTooltip(tooltip, event) {
-    const margin = 12;
-    const gap = 14;
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const tooltipWidth = tooltip.offsetWidth;
-    const tooltipHeight = tooltip.offsetHeight;
-    const placeLeft = event.clientX + gap + tooltipWidth > viewportWidth - margin;
+    const header = event.target.closest(".admin-page__subject-question-header");
+    const subjectTest = header?.closest(".admin-page__subject-test");
+    const table = subjectTest?.querySelector(".admin-page__subject-table");
+    const tableRect = table?.getBoundingClientRect();
+    if (!tableRect) return;
 
-    let left = placeLeft
-        ? event.clientX - gap - tooltipWidth
-        : event.clientX + gap;
-    let top = event.clientY - tooltipHeight / 2;
-
-    left = Math.max(margin, Math.min(left, viewportWidth - tooltipWidth - margin));
-    top = Math.max(margin, Math.min(top, viewportHeight - tooltipHeight - margin));
+    const edgeMargin = 50;
+    const firstHeader = table?.querySelector("thead th:first-child");
+    const nameColumnWidth = firstHeader?.getBoundingClientRect().width || 220;
+    const left = tableRect.left + nameColumnWidth + edgeMargin;
+    const top = tableRect.top + edgeMargin;
+    const width = Math.max(0, tableRect.width - nameColumnWidth - edgeMargin * 2);
+    const height = Math.max(0, tableRect.height - edgeMargin * 2);
 
     tooltip.style.left = `${Math.round(left)}px`;
     tooltip.style.top = `${Math.round(top)}px`;
+    tooltip.style.width = `${Math.round(width)}px`;
+    tooltip.style.maxWidth = `${Math.round(width)}px`;
+    tooltip.style.height = `${Math.round(height)}px`;
+    tooltip.style.maxHeight = `${Math.round(height)}px`;
 }
 
 function showQuestionTooltip(header, event) {
@@ -593,6 +606,7 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                 ? `rgba(${red}, ${green}, 0, 0.38)`
                                 : "rgba(206, 212, 218, 0.55)";
                             const questionText = getQuestionDisplayText(testQuestions[number - 1]);
+                            preloadQuestionImages(questionText);
                             return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" data-correct-count="${correctCount}" data-total-count="${testUsers.length}" data-question-text="${escapeHtml(questionText)}">${number}</th>`;
                         })
                         .join("");

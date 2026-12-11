@@ -949,8 +949,6 @@ input {
   position: fixed;
   z-index: 1000;
   display: none;
-  width: min(360px, calc(100vw - 24px));
-  max-height: 50vh;
   box-sizing: border-box;
   overflow: auto;
   padding: 10px 12px;
