@@ -935,22 +935,22 @@ input {
   width: 26px;
   height: 26px;
   font-size: 14px;
-}
-
-.admin-page__subject-progress-item {
-  border: solid 1px #ffaaaa;
-  font-size: 18px;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  cursor: default;
+  border: 1px solid #d7dee2;
+  border-radius: 4px;
+  background-color: #eef1f3;
+  color: #4b5960;
 }
 
 .admin-page__subject-progress-item.passed {
-  background-color: #d1fdc6;
+  border-color: #d5e8d2;
+  background-color: #edf6eb;
+  color: #355f37;
+}
+
+.admin-page__subject-progress-item.answer_wrong-with-bg {
+  border-color: #f0caca;
+  background-color: #fff0f0;
+  color: #9d2b37;
 }
 
 .selector {
