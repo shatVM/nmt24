@@ -175,10 +175,23 @@ async function appendData() {
         const testsInfo = await getTestsInformation(testIds);
         const testTimeById = new Map(testsInfo.map(test => [String(test.testId), test.testTime]));
         
-        const correctAnswersMap = new Map(testsInfo.map(test => [
-            test.testId,
-            JSON.parse(test.questions || "[]").map(q => q.correctAnswers)
-        ]));
+        const correctAnswersMap = new Map();
+        testsInfo.forEach(test => {
+            const testId = test.testId ?? test.id ?? test._id;
+            if (testId !== undefined && testId !== null) {
+                let questions = [];
+                try {
+                    questions = typeof test.questions === "string"
+                        ? JSON.parse(test.questions || "[]")
+                        : (test.questions || []);
+                } catch (error) {
+                    console.error(`Не вдалося прочитати питання тесту ${testId}:`, error);
+                }
+                const answers = questions.map(question => question.correctAnswers);
+                correctAnswersMap.set(testId, answers);
+                correctAnswersMap.set(String(testId), answers);
+            }
+        });
         lastProgressViewData = { users, testsInfo, correctAnswersMap, testTimeById };
 
         if (currentViewMode === "subjects") {
@@ -378,25 +391,57 @@ function getSubjectName(subjectCode) {
         8: "Інформатика",
         9: "Українська література",
     };
-    return names[Number(subjectCode)] || (subjectCode !== undefined && subjectCode !== null && subjectCode !== ""
-        ? `Предмет ${subjectCode}`
-        : "Інший предмет");
+    if (subjectCode !== undefined && subjectCode !== null && String(subjectCode).trim() !== "") {
+        const rawName = String(subjectCode).trim();
+        if (names[rawName] || names[Number(rawName)]) {
+            return names[rawName] || names[Number(rawName)];
+        }
+        if (Object.values(names).some(name => rawName.toLowerCase().includes(name.toLowerCase()))) {
+            return rawName;
+        }
+    }
+    return "Інший предмет";
 }
 
 function getCorrectAnswers(correctAnswersMap, testId) {
-    return correctAnswersMap.get(testId) || correctAnswersMap.get(String(testId)) || [];
+    return correctAnswersMap.get(testId)
+        || correctAnswersMap.get(String(testId))
+        || correctAnswersMap.get(Number(testId))
+        || [];
 }
 
 function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) {
-    const testInfoById = new Map(testsInfo.map(test => [String(test.testId), test]));
+    const testInfoById = new Map();
+    for (const testInfo of testsInfo) {
+        const testId = testInfo.testId ?? testInfo.id ?? testInfo._id;
+        if (testId !== undefined && testId !== null) {
+            testInfoById.set(String(testId), testInfo);
+        }
+    }
     const subjectGroups = new Map();
 
     for (const user of users) {
         for (const test of user.tests || []) {
-            const testInfo = testInfoById.get(String(test.testId));
-            const subjectCode = testInfo?.subject ?? test.subject;
-            const subjectName = getSubjectName(subjectCode);
-            const testId = String(test.testId);
+            const testId = String(test.testId ?? test.id ?? test._id ?? "");
+            const testInfo = testInfoById.get(testId);
+            const subjectCode = testInfo?.subject ?? testInfo?.subjectId ?? test.subject ?? test.subjectId;
+            let subjectName = getSubjectName(subjectCode);
+            if (subjectName === "Інший предмет") {
+                const testName = String(testInfo?.name || test.name || "");
+                const knownSubject = Object.values({
+                    0: "Історія України",
+                    1: "Математика",
+                    2: "Українська мова",
+                    3: "Англійська мова",
+                    4: "Фізика",
+                    5: "Хімія",
+                    6: "Біологія",
+                    7: "Географія",
+                    8: "Інформатика",
+                    9: "Українська література",
+                }).find(name => testName.toLowerCase().includes(name.toLowerCase()));
+                if (knownSubject) subjectName = knownSubject;
+            }
 
             if (!subjectGroups.has(subjectName)) {
                 subjectGroups.set(subjectName, new Map());
@@ -419,10 +464,22 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
         .map(([subjectName, testGroups]) => {
             const testHTML = [...testGroups.values()]
                 .sort((a, b) => String(a.test.name || "").localeCompare(String(b.test.name || ""), "uk"))
-                .map(({ test, users: testUsers }) => {
-                    const questionNumbers = [...new Set((test.answers || []).map((answer, index) =>
-                        Number.isFinite(answer.question) ? answer.question + 1 : index + 1
-                    ))].sort((a, b) => a - b);
+                .map(({ test, testInfo, users: testUsers }) => {
+                    let questionCount = (test.answers || []).length;
+                    if (testInfo?.questions) {
+                        let testQuestions = testInfo.questions;
+                        if (typeof testQuestions === "string") {
+                            try {
+                                testQuestions = JSON.parse(testQuestions || "[]");
+                            } catch (error) {
+                                testQuestions = [];
+                            }
+                        }
+                        if (Array.isArray(testQuestions) && testQuestions.length > questionCount) {
+                            questionCount = testQuestions.length;
+                        }
+                    }
+                    const questionNumbers = Array.from({ length: questionCount }, (_, index) => index + 1);
 
                     const headerCells = questionNumbers
                         .map(number => `<th scope="col">${number}</th>`)
@@ -443,7 +500,9 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                     return '<td><span class="admin-page__subject-progress-item"></span></td>';
                                 }
 
-                                const answerIndex = (userTest.answers || []).findIndex(item => item === answer);
+                                const answerIndex = Number.isFinite(answer.question)
+                                    ? answer.question
+                                    : (userTest.answers || []).findIndex(item => item === answer);
                                 const correctAnswerArr = correctAnswers[answerIndex] || [];
                                 const isCorrect = answer.submitted
                                     && Array.isArray(answer.answer)

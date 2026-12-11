@@ -42,11 +42,15 @@
             <h2 class="profile-info-title">Керування тестуванням</h2>
           </div>
           <div class="controls">
-            <button type="button" class="admin-page__status admin-page__status--blue" aria-label="Таймер оновлення" disabled>Оновлення через <span class="admin-page__timer-button">00</span> с</button>
+            <button type="button" class="admin-page__status admin-page__status--blue" aria-label="Таймер оновлення" disabled>Оновлення через&nbsp;<span class="admin-page__timer-button">00</span> с</button>
             <button type="button" class="admin-page__status admin-page__status--orange admin-page__count-button" aria-live="polite" disabled>0</button>
             <button type="button" class="admin-page__refresh-button">Оновити</button>
             <button type="button" class="test-footer__button admin-page__collapse-all-button">Розгорнути всіх</button>
             <button type="button" class="test-footer__button selectAll">✅ Обрати всі</button>
+            <div class="admin-page__view-switch" role="group" aria-label="Режим відображення прогресу">
+              <button type="button" class="admin-page__view-button is-active" data-view="users" aria-pressed="true">По учням</button>
+              <button type="button" class="admin-page__view-button" data-view="subjects" aria-pressed="false">По предметам</button>
+            </div>
             <div class="admin-page__user-actions">
               <button class="test-footer__button admin-page__delete delete-current-passing-users icon-action-button" type="button" aria-label="Видалити обрані" title="Видалити обрані"><img src="img/trash.svg" alt=""></button>
               <button type="button" class="test-footer__button admin-page__finish-test">Завершити тест</button>
@@ -56,10 +60,6 @@
         <div class="admin-page__content">
           <div class="profile-progress__header">
             <h2 class="profile-info-title">Активні тестування</h2>
-          </div>
-          <div class="admin-page__view-switch" role="group" aria-label="Режим відображення прогресу">
-            <button type="button" class="admin-page__view-button is-active" data-view="users" aria-pressed="true">По учням</button>
-            <button type="button" class="admin-page__view-button" data-view="subjects" aria-pressed="false">По предметам</button>
           </div>
           <div class="admin-page__users profile-info">
           </div>
