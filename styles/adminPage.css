@@ -894,8 +894,8 @@ input {
 
 .admin-page__subject-percent.is-good {
   border-color: #d5e8d2;
-  background-color: #edf6eb;
-  color: #355f37;
+  background-color: #d8efdc;
+  color: #28763a;
 }
 
 .admin-page__subject-percent.is-bad {
@@ -964,9 +964,9 @@ input {
 }
 
 .admin-page__subject-answer-cell.passed {
-  background-color: #edf6eb;
-  border-color: #d5e8d2;
-  color: #355f37;
+  background-color: #d8efdc;
+  border-color: #b8daba;
+  color: #28763a;
 }
 
 .admin-page__subject-answer-cell.answer_wrong-with-bg {
