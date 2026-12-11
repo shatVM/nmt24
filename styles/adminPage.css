@@ -1068,9 +1068,9 @@ input {
 }
 
 .admin-page__subject-answer-cell.is-current-question {
-  box-shadow: inset 0 0 0 2px #3182ce, 0 0 8px rgba(49, 130, 206, 0.9);
-  outline: 1px solid #3182ce;
-  outline-offset: -1px;
+  border: 1px solid #3182ce;
+  box-shadow: inset 0 0 0 1px rgba(49, 130, 206, 0.55),
+    0 0 4px rgba(49, 130, 206, 0.35);
 }
 
 .admin-page__subject-answer-cell .admin-page__subject-progress-item {
