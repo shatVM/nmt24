@@ -201,6 +201,10 @@ async function appendData() {
             return;
         }
 
+        if (!usersContainer.querySelector(".admin-page__users-user")) {
+            usersContainer.innerHTML = "";
+        }
+
         const userEmailsOnPage = new Set([...usersContainer.querySelectorAll(".admin-page__users-user")].map(el => el.dataset.userEmail));
         const incomingUserEmails = new Set(users.map(u => u.email));
 
@@ -482,7 +486,37 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                     const questionNumbers = Array.from({ length: questionCount }, (_, index) => index + 1);
 
                     const headerCells = questionNumbers
-                        .map(number => `<th scope="col">${number}</th>`)
+                        .map(number => {
+                            let submittedCount = 0;
+                            let correctCount = 0;
+
+                            testUsers.forEach(({ test: userTest }) => {
+                                const answer = (userTest.answers || []).find((item, index) => {
+                                    const answerNumber = Number.isFinite(item.question) ? item.question + 1 : index + 1;
+                                    return answerNumber === number;
+                                });
+                                if (!answer?.submitted) return;
+
+                                submittedCount++;
+                                const answerIndex = Number.isFinite(answer.question)
+                                    ? answer.question
+                                    : (userTest.answers || []).findIndex(item => item === answer);
+                                const correctAnswerArr = getCorrectAnswers(correctAnswersMap, userTest.testId)[answerIndex] || [];
+                                const isCorrect = Array.isArray(answer.answer)
+                                    && Array.isArray(correctAnswerArr)
+                                    && answer.answer.length === correctAnswerArr.length
+                                    && answer.answer.every((item, idx) => item === correctAnswerArr[idx]);
+                                if (isCorrect) correctCount++;
+                            });
+
+                            const percentage = submittedCount ? Math.round(correctCount / submittedCount * 100) : 0;
+                            const red = Math.round(255 - percentage * 2.55);
+                            const green = Math.round(percentage * 2.55);
+                            const backgroundColor = submittedCount
+                                ? `rgba(${red}, ${green}, 0, 0.38)`
+                                : "rgba(206, 212, 218, 0.55)";
+                            return `<th scope="col" class="admin-page__subject-question-header" style="background-color: ${backgroundColor}" title="${correctCount} правильно з ${submittedCount}; якість проходження ${percentage}%">${number}<small class="admin-page__subject-question-badge">${submittedCount ? "Якість " + percentage + "%" : "—"}</small></th>`;
+                        })
                         .join("");
 
                     const rows = testUsers
@@ -514,9 +548,31 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
                                 return `<td><span class="${itemClass}" title="${answer.submitted ? (isCorrect ? "Правильна відповідь" : "Неправильна відповідь") : "Ще не відповіли"}">${number}</span></td>`;
                             }).join("");
 
+                            let submittedCount = 0;
+                            let correctCount = 0;
+                            (userTest.answers || []).forEach((answer, index) => {
+                                if (!answer.submitted) return;
+                                submittedCount++;
+                                const correctAnswerArr = getCorrectAnswers(correctAnswersMap, userTest.testId)[
+                                    Number.isFinite(answer.question) ? answer.question : index
+                                ] || [];
+                                const isCorrect = Array.isArray(answer.answer)
+                                    && Array.isArray(correctAnswerArr)
+                                    && answer.answer.length === correctAnswerArr.length
+                                    && answer.answer.every((item, idx) => item === correctAnswerArr[idx]);
+                                if (isCorrect) correctCount++;
+                            });
+                            const percentage = submittedCount ? Math.round(correctCount / submittedCount * 100) : 0;
+                            const badgeClass = submittedCount
+                                ? (percentage >= 50 ? "is-good" : "is-bad")
+                                : "is-empty";
+
                             return `
                               <tr>
-                                <th scope="row">${escapeHtml(user.name || user.email)}</th>
+                                <th scope="row">
+                                  <span class="admin-page__subject-user-name">${escapeHtml(user.name || user.email)}</span>
+                                  <span class="admin-page__subject-percent ${badgeClass}" title="${correctCount} правильно з ${submittedCount}">Якість ${percentage}%</span>
+                                </th>
                                 ${answerCells}
                               </tr>`;
                         }).join("");
@@ -540,8 +596,8 @@ function renderSubjectView(usersContainer, users, testsInfo, correctAnswersMap) 
 
             return `
               <section class="admin-page__subject-section profile-details">
-                <h2>${escapeHtml(subjectName)}</h2>
-                ${testHTML}
+                <h2 class="admin-page__subject-toggle" role="button" tabindex="0" aria-expanded="true">${escapeHtml(subjectName)}</h2>
+                <div class="admin-page__subject-content">${testHTML}</div>
               </section>`;
         }).join("");
 
@@ -573,6 +629,24 @@ async function getTestsInformation(testIds) {
  */
 function initStaticEventListeners() {
     const usersContainer = document.querySelector(".admin-page__users");
+
+    usersContainer.addEventListener("click", event => {
+        const toggle = event.target.closest(".admin-page__subject-toggle");
+        if (!toggle) return;
+        const section = toggle.closest(".admin-page__subject-section");
+        const content = section?.querySelector(".admin-page__subject-content");
+        if (!content) return;
+        const isCollapsed = section.classList.toggle("is-collapsed");
+        content.hidden = isCollapsed;
+        toggle.setAttribute("aria-expanded", String(!isCollapsed));
+    });
+
+    usersContainer.addEventListener("keydown", event => {
+        if (!event.target.matches(".admin-page__subject-toggle")) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.target.click();
+    });
 
     document.querySelectorAll(".admin-page__view-button").forEach(button => {
         button.addEventListener("click", () => {
@@ -641,9 +715,6 @@ function initStaticEventListeners() {
     finishSelectedButton.addEventListener("click", () => {
         confirmFinishUsers(getSelectedUsers());
     });
-
-    const refreshButton = document.querySelector(".admin-page__refresh-button");
-    refreshButton.addEventListener("click", () => adminPage());
 
     const collapseAllButton = document.querySelector(".admin-page__collapse-all-button");
     collapseAllButton.addEventListener("click", () => {
@@ -859,10 +930,8 @@ function updateSelectAllButtonState() {
     const hasSelection = selectedCheckboxes.length > 0;
     const deleteSelectedButton = document.querySelector(".delete-current-passing-users");
     const finishSelectedButton = document.querySelector(".admin-page__finish-test");
-    const refreshButton = document.querySelector(".admin-page__refresh-button");
     if (deleteSelectedButton) deleteSelectedButton.disabled = !hasSelection || currentPassingActionInProgress;
     if (finishSelectedButton) finishSelectedButton.disabled = !hasSelection || currentPassingActionInProgress;
-    if (refreshButton) refreshButton.disabled = currentPassingActionInProgress;
     document.querySelectorAll(".result-item__name_btn_remove, .result-item__name_btn_finish")
         .forEach(button => {
             button.disabled = currentPassingActionInProgress;

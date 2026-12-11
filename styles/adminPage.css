@@ -786,6 +786,29 @@ input {
   margin: 0 0 12px;
 }
 
+.admin-page__subject-toggle {
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-page__subject-toggle::after {
+  content: " ▲";
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.admin-page__subject-section.is-collapsed .admin-page__subject-toggle {
+  margin-bottom: 0;
+}
+
+.admin-page__subject-section.is-collapsed .admin-page__subject-toggle::after {
+  content: " ▼";
+}
+
+.admin-page__subject-content[hidden] {
+  display: none;
+}
+
 .admin-page__subject-test {
   display: flex;
   flex-direction: column;
@@ -812,7 +835,7 @@ input {
 .admin-page__subject-table th,
 .admin-page__subject-table td {
   border: 1px solid #d7d7d7;
-  padding: 6px 8px;
+  padding: 0;
   text-align: center;
 }
 
@@ -827,6 +850,64 @@ input {
   position: sticky;
   left: 0;
   z-index: 1;
+}
+
+.admin-page__subject-table tbody th {
+  display: table-cell;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.admin-page__subject-user-name {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.admin-page__subject-percent {
+  display: inline-flex;
+  min-width: 92px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  vertical-align: middle;
+}
+
+.admin-page__subject-percent.is-good {
+  background-color: #4caf50;
+}
+
+.admin-page__subject-percent.is-bad {
+  background-color: #dc3545;
+}
+
+.admin-page__subject-percent.is-empty {
+  background-color: #adb5bd;
+}
+
+.admin-page__subject-question-header {
+  min-width: 44px;
+  height: 42px;
+  line-height: 1;
+  color: #212529;
+}
+
+.admin-page__subject-question-header small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 3px;
+  min-height: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.72);
+  color: #212529;
 }
 
 .admin-page__subject-progress-item {
